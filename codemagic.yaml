@@ -34,6 +34,11 @@ workflows:
       node: v24
       groups:
         - yilbasi_ios
+      ios_signing:
+        provisioning_profiles:
+          - christmas-box-appstore
+        certificates:
+          - party-box-distribution
     scripts:
       - name: Validate release settings and sync web content
         script: |
@@ -46,9 +51,6 @@ workflows:
       - name: Set up Apple distribution signing
         script: |
           set -euo pipefail
-          keychain initialize
-          app-store-connect fetch-signing-files "$IOS_BUNDLE_ID" --type IOS_APP_STORE --create
-          keychain add-certificates
           xcode-project use-profiles --project ios/App/App.xcodeproj
       - name: Archive the signed IPA
         script: |
