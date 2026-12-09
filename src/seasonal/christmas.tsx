@@ -1,8 +1,9 @@
+import { seasonText } from './l10n';
 import { useEffect, useState } from 'react';
 import type { GamePanelProps } from './types';
 
 type Word = readonly [en: string, tr: string];
-const WORDS: Word[] = [
+export const WORDS: readonly Word[] = [
   ['Gingerbread house','Zencefilli kurabiye evi'],['Advent calendar','Noel geri sayım takvimi'],
   ['Paper snowflake','Kâğıttan kar tanesi'],['Christmas stocking','Noel çorabı'],
   ['Candy cane','Baston şeker'],['Reindeer sleigh','Ren geyikli kızak'],
@@ -53,7 +54,7 @@ const CHARADES: Word[] = [
   ['Walking into a room full of surprise guests','Sürpriz misafirlerle dolu odaya girmek'],
 ];
 type TriviaEntry = [Word, Word, Word, Word, Word];
-const TRIVIA: TriviaEntry[] = [
+export const TRIVIA: readonly TriviaEntry[] = [
   [['On which date is Boxing Day observed in the UK?','Birleşik Krallık’ta Boxing Day hangi tarihtedir?'],['26 December','26 Aralık'],['24 December','24 Aralık'],['31 December','31 Aralık'],['6 January','6 Ocak']],
   [['How many reindeer pull the sleigh in the 1823 poem before Rudolph was created?','Rudolph yaratılmadan önce 1823 tarihli şiirde Noel Baba’nın kızağını kaç ren geyiği çeker?'],['Eight','Sekiz'],['Six','Altı'],['Seven','Yedi'],['Nine','Dokuz']],
   [['Who composed the ballet The Nutcracker?','Fındıkkıran balesinin bestecisi kimdir?'],['Pyotr Ilyich Tchaikovsky','Pyotr İlyiç Çaykovski'],['Johann Strauss II','Johann Strauss II'],['Antonio Vivaldi','Antonio Vivaldi'],['Camille Saint-Saëns','Camille Saint-Saëns']],
@@ -137,7 +138,7 @@ export function seasonalShuffle<T>(items: readonly T[], seed: number): T[] {
 const ids = (n: number) => Array.from({length:n}, (_, i) => i);
 const emptyScores = (n: number) => new Array<number>(n).fill(0);
 const addScore = (scores: number[], i: number, by = 1) => scores.map((score, index) => score + (index === i ? by : 0));
-const L = (lang: string, en: string, tr: string) => lang.toLowerCase().startsWith('tr') ? tr : en;
+const L = seasonText;
 const read = (lang: string, word: Word) => L(lang, word[0], word[1]);
 function Pass({lang, name, next, vote = false}: {lang:string;name:string;next:()=>void;vote?:boolean}) {
   return <div className="season-card"><h2>{L(lang,'Pass the phone','Telefonu ver')}</h2>

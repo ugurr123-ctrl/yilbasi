@@ -1,9 +1,9 @@
+import { seasonSeconds, seasonText } from './l10n';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePanelProps } from './types';
 
 type Copy = readonly [string, string];
-const tr = (language: string) => /^tr(?:$|[-_])/i.test(language);
-const L = (p: Copy, lang: string) => p[Number(tr(lang))];
+const L = (p: Copy, lang: string) => seasonText(lang,p[0],p[1]);
 
 const choices: readonly [Copy, Copy][] = [
   [['Host a party in a snow globe','Kar küresinin içinde parti vermek'],['Host a party on the moon','Ay’da parti vermek']],
@@ -110,7 +110,7 @@ const five: readonly Copy[] = [
   ['Name three activities that are fun in the snow.','Karda eğlenceli olan üç etkinlik söyle.'],
 ];
 
-const taboo: readonly [Copy, Copy, Copy, Copy][] = [
+export const taboo: readonly [Copy, Copy, Copy, Copy][] = [
   [['Snowman','Kardan adam'],['Carrot','Havuç'],['Snow','Kar'],['Melt','Erimek']],
   [['Sleigh','Kızak'],['Santa','Noel Baba'],['Snow','Kar'],['Reindeer','Ren geyiği']],
   [['Gingerbread','Zencefilli kurabiye'],['Cookie','Kurabiye'],['Spice','Baharat'],['House','Ev']],
@@ -316,7 +316,7 @@ function FiveSeconds({ players, lang, seed, onFinish }: GamePanelProps) {
     <h3>{players[active]}</h3>
     {clock.running ? <>
       <p className="season-card">{L(deck[turn % deck.length], lang)}</p>
-      <p role="timer">{clock.remaining}s</p>
+      <p role="timer">{seasonSeconds(lang,clock.remaining)}</p>
       {!clock.remaining && <>
         <p>{t('Group: did all three distinct answers arrive before time ran out?','Grup karar versin: Üç farklı cevap süre dolmadan söylendi mi?')}</p>
         <div className="season-actions">
@@ -358,7 +358,7 @@ function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelPr
       <Action main onClick={() => clock.start(isTaboo ? 45 : 30)}>{isTaboo ? t('Start 45 seconds','45 saniyeyi başlat') : t('Helper: start 30 seconds','Yardımcı: 30 saniyeyi başlat')}</Action>
     </>}
     {clock.running && !done && <>
-      <p role="timer">{clock.remaining}s</p>
+      <p role="timer">{seasonSeconds(lang,clock.remaining)}</p>
       <div className="season-card">
         <h4>{L(row[0], lang)}</h4>
         {isTaboo && <><p>{t('Do not say','Söyleme')}</p><ul>{row.slice(1).map(word => <li key={word[0]}>{L(word, lang)}</li>)}</ul></>}

@@ -23,9 +23,10 @@ import { NightMovieView } from './components/NightMovieView';
 import { NewYearAmbientBg } from './components/NewYearAmbientBg';
 import { LanguageSelectorModal } from './components/LanguageSelectorModal';
 
-import { type Category, type SeasonalGame } from './seasonal/catalog';
+import { GAMES, type Category, type SeasonalGame } from './seasonal/catalog';
 import { SeasonalHome, SeasonalHub, VideoShelf } from './seasonal/Hub';
 import { SeasonalSession } from './seasonal/Session';
+import { seasonText } from './seasonal/l10n';
 import { GAMES_CATALOG } from './data/games';
 
 const countdownLabel:Record<Language,string>={tr:'Geri Sayım',en:'Countdown',es:'Cuenta atrás',fr:'Compte à rebours',de:'Countdown',it:'Conto alla rovescia',pt:'Contagem',ru:'Отсчёт',ar:'العد التنازلي',ja:'カウントダウン',ko:'카운트다운',zh:'倒计时'};
@@ -216,6 +217,7 @@ export default function App() {
         t={t}
         onSelect={handleSelectLanguage}
         onClose={() => setLangModalOpen(false)}
+        gameCount={GAMES.length+GAMES_CATALOG.length}
       />
       {/* Clean 3-Zone Top Bar */}
       <header className="sticky top-0 z-30 h-14 bg-[#FFFDF9]/90 backdrop-blur-xl border-b border-[#E7E0D2] shadow-[0_2px_14px_-8px_rgba(20,25,38,0.12)]">
@@ -278,7 +280,7 @@ export default function App() {
         )}
         {activeTab === 'games' && (category==='video'?<>
           <div className="season-shelf w-full max-w-6xl mx-auto px-4 sm:px-8 pt-5">
-            <button type="button" className="season-secondary season-back" onClick={()=>setCategory(null)}><ArrowLeft size={16}/>{lang==='tr'?'Tüm kategoriler':'All categories'}</button>
+            <button type="button" className="season-secondary season-back" onClick={()=>setCategory(null)}><ArrowLeft size={16}/>{seasonText(lang,'All categories','Tüm kategoriler')}</button>
           </div>
           <GamesHubView t={t} lang={lang} onSelectGame={(gameId)=>setScreen({view:'game-setup',gameId})}/>
         </>:<SeasonalHub key={category??'all'} lang={lang} count={GAMES_CATALOG.length} category={category} onCategory={selectCategory}
@@ -299,7 +301,7 @@ export default function App() {
 
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
-        aria-label="Primary Navigation"
+        aria-label={seasonText(lang,"Primary Navigation","Ana menü")}
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FFFDF9]/92 backdrop-blur-xl border-t border-[#E7E0D2] shadow-[0_-6px_24px_-12px_rgba(20,25,38,0.16)] pb-safe"
       >
         <div className="grid grid-cols-3 h-16 items-center px-1">

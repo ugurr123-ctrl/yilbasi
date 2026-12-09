@@ -1,3 +1,4 @@
+import { seasonText } from './l10n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock3, Minus, Plus, Trophy, X } from 'lucide-react';
 import { ChristmasGames } from './christmas';
@@ -6,15 +7,16 @@ import { SocialGames } from './social';
 import { SeasonArt } from './Art';
 import { buildPartyQueue, gameById, nextLocalMidnight, partyAward, ruleFor, SeasonalGame, SeasonalId, secondsLeft, timeText, titleFor } from './catalog';
 
-const autoName=(i:number,tr:boolean,team:boolean)=>team?(tr?'Takım ':'Team ')+String.fromCharCode(65+i):(tr?'Oyuncu ':'Player ')+(i+1);
-export function resolvePlayerNames(input:string[],tr:boolean,team:boolean): string[] | null {
-  const result=input.map((name,i)=>name.trim()||autoName(i,tr,team));
-  return new Set(result.map(x=>x.toLocaleLowerCase(tr?'tr':'en'))).size===result.length?result:null;
+const autoName=(i:number,lang:string,team:boolean)=>team?seasonText(lang,'Team','Takım')+' '+String.fromCharCode(65+i):seasonText(lang,'Player','Oyuncu')+' '+(i+1);
+export function resolvePlayerNames(input:string[],language:string|boolean,team:boolean): string[] | null {
+  const lang=typeof language==="boolean"?(language?"tr":"en"):language;
+  const result=input.map((name,i)=>name.trim()||autoName(i,lang,team));
+  return new Set(result.map(x=>x.toLocaleLowerCase(lang))).size===result.length?result:null;
 }
 type Launch = {players:string[]; seed:number; schedule:SeasonalId[]; deadline:number|null; midnight:number|null};
 type Props = { game?:SeasonalGame; lang:string; team?:boolean; onClose:()=>void };
 export function SeasonalSession({game,lang,team=false,onClose}:Props){
- const tr=lang==='tr', isParty=!game;
+ const isParty=!game;
  const min=game?.[4]??2;
  const [names,setNames]=useState<string[]>(Array.from({length:team?2:min},()=>''));
  const [minutes,setMinutes]=useState(20);
@@ -42,9 +44,9 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
    return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',tick);};
  },[launch,isParty,done,closedMidnight]);
 
- const label=game?titleFor(game,lang):'Midnight Party Mode';
+ const label=game?titleFor(game,lang):seasonText(lang,'Midnight Party Mode','Gece Yarısı Partisi');
  const start=()=>{
-   const players=resolvePlayerNames(names,tr,team);
+   const players=resolvePlayerNames(names,lang,team);
    if(!players){setNameError(true);return;}
    const realNow=Date.now();
    const seed=realNow>>>0;
@@ -66,33 +68,33 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
 
  return <main className="season-session">
   <div className="season-session-top">
-    <button type="button" className="season-secondary" onClick={()=>launch&&!done&&!(!isParty&&round in results)?setConfirmExit(true):onClose()}><ArrowLeft size={17}/>{tr?'Geri':'Back'}</button>
+    <button type="button" className="season-secondary" onClick={()=>launch&&!done&&!(!isParty&&round in results)?setConfirmExit(true):onClose()}><ArrowLeft size={17}/>{seasonText(lang, "Back", "Geri")}</button>
     {launch?.deadline!=null&&<span className="season-clock"><Clock3 size={16}/>{timeText(secondsLeft(launch.deadline,now))}</span>}
   </div>
   <div className="season-session-head">
     <SeasonArt kind={game?.[0]??'midnight'}/>
-    <p className="season-kicker">{team?(tr?'TAKIM KAPIŞMASI':'TEAM BATTLE'):(tr?'TEK TELEFON · ÇEVRİMDIŞI':'ONE PHONE · OFFLINE')}</p>
+    <p className="season-kicker">{team?(seasonText(lang, "TEAM BATTLE", "TAKIM KAPIŞMASI")):(seasonText(lang, "ONE PHONE · OFFLINE", "TEK TELEFON · ÇEVRİMDIŞI"))}</p>
     <h1>{label}</h1>
-    {!launch&&<p>{game?ruleFor(game,lang):tr?'Kaç kişi olduğunuzu ve ne kadar oynayacağınızı seçin. Oyun sırasını hazırlayalım.':'Pick your players and a duration. We’ll build your game queue.'}</p>}
+    {!launch&&<p>{game?ruleFor(game,lang):seasonText(lang, "Pick your players and a duration. We’ll build your game queue.", "Kaç kişi olduğunuzu ve ne kadar oynayacağınızı seçin. Oyun sırasını hazırlayalım.")}</p>}
   </div>
   {!launch&&<form className="season-panel season-card" onSubmit={e=>{e.preventDefault();start();}}>
-    <div className="season-section-title"><h2>{team?(tr?'Takımlar':'Teams'):(tr?'Oyuncular':'Players')}</h2><span>{names.length}</span></div>
-    <div className="season-inputs">{names.map((value,i)=><label key={i}><span>{autoName(i,tr,team)}</span>
-     <input autoComplete="off" value={value} maxLength={24} placeholder={autoName(i,tr,team)} onChange={e=>{setNameError(false);setNames(old=>old.map((n,j)=>i===j?e.target.value:n));}}/></label>)}</div>
+    <div className="season-section-title"><h2>{team?(seasonText(lang, "Teams", "Takımlar")):(seasonText(lang, "Players", "Oyuncular"))}</h2><span>{names.length}</span></div>
+    <div className="season-inputs">{names.map((value,i)=><label key={i}><span>{autoName(i,lang,team)}</span>
+     <input autoComplete="off" value={value} maxLength={24} placeholder={autoName(i,lang,team)} onChange={e=>{setNameError(false);setNames(old=>old.map((n,j)=>i===j?e.target.value:n));}}/></label>)}</div>
     {!team&&<div className="season-actions">
-      <button className="season-secondary" type="button" disabled={names.length<=min} onClick={()=>{setNameError(false);setNames(old=>old.slice(0,-1));}}><Minus size={17}/>{tr?'Çıkar':'Remove'}</button>
-      <button className="season-secondary" type="button" disabled={names.length>=8} onClick={()=>{setNameError(false);setNames(old=>[...old,'']);}}><Plus size={17}/>{tr?'Ekle':'Add'}</button>
+      <button className="season-secondary" type="button" disabled={names.length<=min} onClick={()=>{setNameError(false);setNames(old=>old.slice(0,-1));}}><Minus size={17}/>{seasonText(lang, "Remove", "Çıkar")}</button>
+      <button className="season-secondary" type="button" disabled={names.length>=8} onClick={()=>{setNameError(false);setNames(old=>[...old,'']);}}><Plus size={17}/>{seasonText(lang, "Add", "Ekle")}</button>
     </div>}
-    {nameError&&<p role="alert" className="season-error">{tr?'Herkes için farklı bir isim kullan.':'Use a different name for each player.'}</p>}
-    {isParty&&<label className="season-duration">{tr?'Parti süresi':'Party duration'} <select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>
-      {[5,10,15,20,30,45,60,90,120].map(n=><option key={n} value={n}>{n} {tr?'dakika':'minutes'}</option>)}
+    {nameError&&<p role="alert" className="season-error">{seasonText(lang, "Use a different name for each player.", "Herkes için farklı bir isim kullan.")}</p>}
+    {isParty&&<label className="season-duration">{seasonText(lang, "Party duration", "Parti süresi")} <select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>
+      {[5,10,15,20,30,45,60,90,120].map(n=><option key={n} value={n}>{seasonText(lang, "{0} minutes", "{0} dakika", n)}</option>)}
     </select></label>}
-    {isParty&&<p className="season-muted">{tr?'Yerel saatle gece yarısı kutlaması için bu ekranı açık tut. Puanlı oyunlarda ilk üç sıraya 3, 2 ve 1 parti puanı verilir; beraberlikte aynı puan yazılır.':'Keep this screen open at local midnight for the celebration. Scored games earn 3, 2, and 1 party points for the top ranks; ties earn equal points.'}</p>}
-    <button className="season-primary" type="submit">{isParty?(tr?'Partiyi başlat':'Start party'):(tr?'Oyuna başla':'Start game')} <ArrowRight size={17}/></button>
+    {isParty&&<p className="season-muted">{seasonText(lang, "Keep this screen open at local midnight for the celebration. Scored games earn 3, 2, and 1 party points for the top ranks; ties earn equal points.", "Yerel saatle gece yarısı kutlaması için bu ekranı açık tut. Puanlı oyunlarda ilk üç sıraya 3, 2 ve 1 parti puanı verilir; beraberlikte aynı puan yazılır.")}</p>}
+    <button className="season-primary" type="submit">{isParty?(seasonText(lang, "Start party", "Partiyi başlat")):(seasonText(lang, "Start game", "Oyuna başla"))} <ArrowRight size={17}/></button>
   </form>}
   {launch&&!done&&current&&isParty&&<details className="season-card season-queue" open={!started||undefined}>
-    <summary>{tr?'Oyun sırası':'Game queue'} · {Math.min(round+1,launch.schedule.length)} / {launch.schedule.length}</summary>
-    <ol>{launch.schedule.map((id,i)=><li key={id} className={i===round?'season-current':''}>{titleFor(gameById(id)!,lang)} {i<round?(results[i]?'✓':tr?'(pas)':'(skipped)'):''}</li>)}</ol>
+    <summary>{seasonText(lang, "Game queue", "Oyun sırası")} · {Math.min(round+1,launch.schedule.length)} / {launch.schedule.length}</summary>
+    <ol>{launch.schedule.map((id,i)=><li key={id} className={i===round?'season-current':''}>{titleFor(gameById(id)!,lang)} {i<round?(results[i]?'✓':seasonText(lang, "(skipped)", "(pas)")):''}</li>)}</ol>
   </details>}
   {launch&&!done&&current&&!(round in results)&&started&&<div key={round} className="season-play">
     {isParty&&<div className="season-section-title"><h2>{titleFor(current,lang)}</h2><span>{round+1} / {launch.schedule.length}</span></div>}
@@ -102,29 +104,29 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
   </div>}
   {launch&&!done&&current&&isParty&&!started&&<div className="season-card season-panel">
     <h2>{titleFor(current,lang)}</h2><p>{ruleFor(current,lang)}</p>
-    <button type="button" className="season-primary" onClick={()=>setStarted(true)}>{tr?'Bu oyuna başla':'Play this game'} <ArrowRight size={17}/></button>
+    <button type="button" className="season-primary" onClick={()=>setStarted(true)}>{seasonText(lang, "Play this game", "Bu oyuna başla")} <ArrowRight size={17}/></button>
   </div>}
   {launch&&isParty&&!done&&started&&!(round in results)&&<div className="season-actions season-queue-actions">
-    <button type="button" className="season-secondary" onClick={()=>{accepted.current.add(round);setStarted(false);setRound(i=>i===round?i+1:i);}}>{tr?'Bu oyunu pas geç':'Skip this game'}</button>
-    <button type="button" className="season-secondary" onClick={()=>setConfirmExit(true)}>{tr?'Partiyi bitir':'End party'}</button>
+    <button type="button" className="season-secondary" onClick={()=>{accepted.current.add(round);setStarted(false);setRound(i=>i===round?i+1:i);}}>{seasonText(lang, "Skip this game", "Bu oyunu pas geç")}</button>
+    <button type="button" className="season-secondary" onClick={()=>setConfirmExit(true)}>{seasonText(lang, "End party", "Partiyi bitir")}</button>
   </div>}
-  {launch&&(done||round in results)&&<section className="season-card season-panel" aria-label={tr?'Skor tablosu':'Scoreboard'}>
-    <h2 className="season-trophy"><Trophy size={19}/>{expired?(tr?'Parti süresi doldu':'Party time is up'):isParty?(tr?'Parti puanları':'Party scoreboard'):(tr?'Oyun tamamlandı':'Game complete')}</h2>
+  {launch&&(done||round in results)&&<section className="season-card season-panel" aria-label={seasonText(lang, "Scoreboard", "Skor tablosu")}>
+    <h2 className="season-trophy"><Trophy size={19}/>{expired?(seasonText(lang, "Party time is up", "Parti süresi doldu")):isParty?(seasonText(lang, "Party scoreboard", "Parti puanları")):(seasonText(lang, "Game complete", "Oyun tamamlandı"))}</h2>
     {scores.some(Boolean)?<ol className="season-score">
       {launch.players.map((name,i)=>({name,value:scores[i],i})).sort((a,b)=>b.value-a.value||a.i-b.i).map(({name,value,i})=><li key={i} className={value===leaders?'season-leader':''}><span>{name}</span><strong>{value}</strong></li>)}
-    </ol>:<p className="season-muted">{tr?'Bu turda puan yazılmadı.':'No points were awarded this round.'}</p>}
-    {isParty&&launch.midnight!==null&&!closedMidnight&&now<launch.midnight&&<p className="season-muted">{tr?'Gece yarısına ':'Until local midnight: '}{timeText(secondsLeft(launch.midnight,now))}. {tr?'Kutlama için bu ekranı açık bırakabilirsin.':'Leave this screen open to see the celebration.'}</p>}
-    {isParty&&!done&&!finalRound?<button className="season-primary" type="button" onClick={()=>{setStarted(false);setRound(i=>i===round?i+1:i);}}>{tr?'Sıradaki oyun':'Next game'} <ArrowRight size={16}/></button>:
-      <button className="season-primary" type="button" onClick={isParty&&!done?()=>setEnded(true):onClose}>{isParty&&!done?(tr?'Partiyi bitir':'Finish party'):(tr?'Oyunlara dön':'Back to games')}</button>}
+    </ol>:<p className="season-muted">{seasonText(lang, "No points were awarded this round.", "Bu turda puan yazılmadı.")}</p>}
+    {isParty&&launch.midnight!==null&&!closedMidnight&&now<launch.midnight&&<p className="season-muted">{seasonText(lang, "Until local midnight: ", "Gece yarısına ")}{timeText(secondsLeft(launch.midnight,now))}. {seasonText(lang, "Leave this screen open to see the celebration.", "Kutlama için bu ekranı açık bırakabilirsin.")}</p>}
+    {isParty&&!done&&!finalRound?<button className="season-primary" type="button" onClick={()=>{setStarted(false);setRound(i=>i===round?i+1:i);}}>{seasonText(lang, "Next game", "Sıradaki oyun")} <ArrowRight size={16}/></button>:
+      <button className="season-primary" type="button" onClick={isParty&&!done?()=>setEnded(true):onClose}>{isParty&&!done?(seasonText(lang, "Finish party", "Partiyi bitir")):(seasonText(lang, "Back to games", "Oyunlara dön"))}</button>}
   </section>}
-  {confirmExit&&<div className="season-overlay" role="dialog" aria-modal="true" aria-label={tr?'Çıkış onayı':'Confirm exit'}>
-    <div className="season-card season-panel"><h2>{isParty?(tr?'Partiyi bitirelim mi?':'End this party?'):(tr?'Oyundan çıkılsın mı?':'Leave this game?')}</h2><p>{tr?'Açık turdaki ilerleme kaybolur.':'Progress in the current round will be lost.'}</p>
-      <div className="season-actions"><button type="button" autoFocus className="season-secondary" onClick={()=>setConfirmExit(false)}>{tr?'Devam et':'Keep playing'}</button><button type="button" className="season-primary" onClick={()=>{setConfirmExit(false);if(isParty)setEnded(true);else onClose();}}>{tr?'Bitir':'End'}</button></div>
+  {confirmExit&&<div className="season-overlay" role="dialog" aria-modal="true" aria-label={seasonText(lang, "Confirm exit", "Çıkış onayı")}>
+    <div className="season-card season-panel"><h2>{isParty?(seasonText(lang, "End this party?", "Partiyi bitirelim mi?")):(seasonText(lang, "Leave this game?", "Oyundan çıkılsın mı?"))}</h2><p>{seasonText(lang, "Progress in the current round will be lost.", "Açık turdaki ilerleme kaybolur.")}</p>
+      <div className="season-actions"><button type="button" autoFocus className="season-secondary" onClick={()=>setConfirmExit(false)}>{seasonText(lang, "Keep playing", "Devam et")}</button><button type="button" className="season-primary" onClick={()=>{setConfirmExit(false);if(isParty)setEnded(true);else onClose();}}>{seasonText(lang, "End", "Bitir")}</button></div>
     </div>
   </div>}
-  {revealMidnight&&<div className="season-overlay season-celebrate" role="dialog" aria-modal="true" aria-label={tr?'Gece yarısı kutlaması':'Midnight celebration'}>
+  {revealMidnight&&<div className="season-overlay season-celebrate" role="dialog" aria-modal="true" aria-label={seasonText(lang, "Midnight celebration", "Gece yarısı kutlaması")}>
     <div aria-hidden="true" className="season-confetti">{Array.from({length:32},(_,i)=><i key={i} style={{left:`${(i*17)%100}%`,animationDelay:`${(i%9)/9}s`}}/>)}</div>
-    <div className="season-card season-panel"><SeasonArt kind="new-year"/><p className="season-kicker">00:00</p><h2>{new Date(launch!.midnight!).getDate()===1&&new Date(launch!.midnight!).getMonth()===0?(tr?'Mutlu yıllar!':'Happy New Year!'):(tr?'Gece yarısı!':'It’s midnight!')}</h2><button className="season-primary" type="button" autoFocus onClick={()=>setClosedMidnight(true)}><X size={17}/>{tr?'Kapat':'Close'}</button></div>
+    <div className="season-card season-panel"><SeasonArt kind="new-year"/><p className="season-kicker">00:00</p><h2>{new Date(launch!.midnight!).getDate()===1&&new Date(launch!.midnight!).getMonth()===0?(seasonText(lang, "Happy New Year!", "Mutlu yıllar!")):(seasonText(lang, "It’s midnight!", "Gece yarısı!"))}</h2><button className="season-primary" type="button" autoFocus onClick={()=>setClosedMidnight(true)}><X size={17}/>{seasonText(lang, "Close", "Kapat")}</button></div>
   </div>}
  </main>;
 }

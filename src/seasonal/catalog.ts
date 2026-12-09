@@ -1,3 +1,4 @@
+import { seasonText } from './l10n';
 export const CATEGORIES = [
   ['video','Video Party Games','Videolu Parti Oyunları'],
   ['christmas','Christmas Games','Noel Oyunları'],
@@ -34,9 +35,9 @@ export const GAMES = [
 export type SeasonalGame = typeof GAMES[number];
 export type SeasonalId = SeasonalGame[0];
 export const gameById = (id:string) => GAMES.find(game => game[0]===id);
-export const titleFor = (game:SeasonalGame, lang:string) => game[lang==='tr'?3:2];
-export const ruleFor = (game:SeasonalGame, lang:string) => game[lang==='tr'?7:6];
-export const categoryName = (key:Category, lang:string) => CATEGORIES.find(x=>x[0]===key)![lang==='tr'?2:1];
+export const titleFor = (game:SeasonalGame, lang:string) => seasonText(lang,game[2],game[3]);
+export const ruleFor = (game:SeasonalGame, lang:string) => seasonText(lang,game[6],game[7]);
+export const categoryName = (key:Category, lang:string) => {const item=CATEGORIES.find(x=>x[0]===key)!;return seasonText(lang,item[1],item[2]);};
 const flags = (g:SeasonalGame):readonly Category[] => g[5];
 export const gamesFor = (key:Category) => GAMES.filter(g=>flags(g).includes(key));
 export function shuffled<T>(items:readonly T[],seed:number) {

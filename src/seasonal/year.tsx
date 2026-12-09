@@ -1,10 +1,10 @@
+import { seasonSeconds, seasonText } from './l10n';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { GamePanelProps } from './types';
 
 type Pair = readonly [string, string];
-const tr = (lang: string) => /^tr(?:[-_]|$)/i.test(lang);
-const word = (lang: string, en: string, turkish: string) => tr(lang) ? turkish : en;
-const show = (lang: string, value: Pair) => value[tr(lang) ? 1 : 0];
+const word = seasonText;
+const show = (lang: string, value: Pair) => seasonText(lang,value[0],value[1]);
 const zeros = (n: number) => Array.from({ length: n }, () => 0);
 
 export function seasonalShuffle<T>(data: readonly T[], seed: number): T[] {
@@ -261,7 +261,7 @@ function YearReview({ players, lang, seed, onFinish }: GamePanelProps) {
     setTurn(turn + 1); setPhase('pass'); setDeadline(null);
   };
   if (phase === 'pass') return <Pass name={teller} lang={lang} onReady={() => { setDeadline(Date.now() + 35_000); setPhase('story'); }}><p>{word(lang, 'Tell a short true story and add concrete details. A listener earns a point by remembering a detail asked at the end.', 'Kısa, gerçek bir anı anlat ve somut ayrıntılar ekle. Dinleyen oyuncu sonunda sorulan ayrıntıyı hatırlarsa puan alır.')}</p></Pass>;
-  if (phase === 'story') return <section className="season-panel"><p className="season-muted" role="timer">{teller} · {left}s</p>
+  if (phase === 'story') return <section className="season-panel"><p className="season-muted" role="timer">{teller} · {seasonSeconds(lang,left)}</p>
     <h2>{show(lang, story)}</h2><p>{word(lang, 'Include where, when, and what actually happened. The question stays hidden for now.', 'Yer, zaman ve olayın ne olduğunu söyle. Soru şimdilik gizli.')}</p>
     <div className="season-actions"><Primary onClick={() => { setPhase('question'); setDeadline(null); }}>{left > 0 ? word(lang, 'Story told', 'Anı anlatıldı') : word(lang, 'Reveal question', 'Soruyu göster')}</Primary>
     <Secondary onClick={() => advance(false)}>{word(lang, 'Skip story', 'Anıyı geç')}</Secondary></div></section>;
@@ -358,7 +358,7 @@ function Pictionary({ players, lang, seed, teamMode, onFinish }: GamePanelProps)
     <Secondary disabled={skipIndex >= 1} onClick={() => setSkipIndex(1)}>{word(lang, 'New word (once)', 'Yeni kelime (bir kez)')}</Secondary>
   </div></section>;
   const expired = Boolean(deadline && Date.now() >= deadline);
-  if (phase === 'draw') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {left}s</p><h2>{word(lang, 'Draw now', 'Çizmeye başla')}</h2>
+  if (phase === 'draw') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {seasonSeconds(lang,left)}</p><h2>{word(lang, 'Draw now', 'Çizmeye başla')}</h2>
     <DrawingPad {...{ strokes, setStrokes, lang }} disabled={expired} />
     <div className="season-actions">
       <Primary disabled={expired || !strokes.length} onClick={() => { if (deadline && Date.now() < deadline) setPhase('judge'); }}>{word(lang, 'Someone guessed it', 'Biri doğru bildi')}</Primary>
@@ -396,7 +396,7 @@ function ReindeerChallenge({ players, lang, seed, onFinish }: GamePanelProps) {
   if (turn >= players.length) return <Rank {...{ players, lang, onFinish, scores }} />;
   const startMemory = () => { setPhase('memorize'); setDeadline(Date.now() + 3_000); };
   if (phase === 'pass') return <Pass name={players[turn]} lang={lang} onReady={startMemory}><p>{word(lang, 'Memorize the sleigh commands. When the sequence disappears, replay it in order. A flawless sequence is one point. Three sequences per player.', 'Kızak komutlarını ezberle. Dizi kaybolunca komutlara sırayla dokun. Kusursuz dizi bir puan. Her oyuncuya üç dizi.')}</p></Pass>;
-  if (phase === 'memorize') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {left}s</p><h2>{word(lang, 'Memorize these commands', 'Komutları ezberle')}</h2>
+  if (phase === 'memorize') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {seasonSeconds(lang,left)}</p><h2>{word(lang, 'Memorize these commands', 'Komutları ezberle')}</h2>
     <ol>{code.map((command, i) => <li key={i}>{show(lang, motion[command])}</li>)}</ol>
   </section>;
   if (phase === 'recall') return <section className="season-panel"><p className="season-muted">{players[turn]} · {leg + 1}/3</p><h2>{word(lang, 'Replay the sequence', 'Komutları tekrarla')}</h2><p>{cursor + 1}/{code.length}</p>

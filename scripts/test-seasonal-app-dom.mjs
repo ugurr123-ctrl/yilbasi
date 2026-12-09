@@ -83,5 +83,18 @@ try{
  assert.equal(button('Skip this game'),undefined);
  await press('Back to games');
  assert.ok(document.querySelector('.season-page'));
- console.log('PASS original 32 catalog, original game setup, two teams, minimum players, leave/cancel, party queue/skip, one-time midnight celebration, duration cutoff and return');
+ await press('EN');
+ assert.match(document.querySelector('[role="dialog"]').textContent,/52/);
+ await press(/العربية/,document.querySelector('[role="dialog"]'));
+ assert.equal(document.documentElement.dir,'rtl');
+ assert.equal(localStorage.getItem('midnight_0000_lang'),'ar');
+ const localized=document.querySelector('.season-page');
+ assert.ok(localized.querySelector('h1').textContent.match(/\p{Script=Arabic}/u));
+ assert.ok([...localized.querySelectorAll('.season-tile strong')].every(el=>/\p{Script=Arabic}/u.test(el.textContent)));
+ await press('AR');
+ await press(/Français/,document.querySelector('[role="dialog"]'));
+ assert.equal(document.documentElement.dir,'ltr');
+ assert.equal(localStorage.getItem('midnight_0000_lang'),'fr');
+ assert.equal(document.querySelector('.season-page h1').textContent,'Jeux');
+ console.log('PASS original 32 catalog, original game setup, two teams, minimum players, leave/cancel, party queue/skip, one-time midnight celebration, duration cutoff, Arabic RTL, and switching to French');
 }finally{ if(view)await act(async()=>view.unmount()); Date.now=oldNow;stop();rmSync(dir,{recursive:true,force:true});}

@@ -80,3 +80,6 @@
 @keyframes season-pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
 @media(max-width:360px){.season-tile{padding:.65rem}.season-game{min-height:14rem}.season-feature{padding:.85rem}.season-inputs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.season-shelf *,.season-page *,.season-session *{animation-duration:.01ms!important;transition-duration:.01ms!important}.season-confetti{display:none}}
+.season-session h1,.season-session h2,.season-heading h1,.season-heading h2,.season-tile strong{overflow-wrap:anywhere}
+[dir="rtl"] .season-shelf .season-arrow,[dir="rtl"] .season-page .season-arrow,[dir="rtl"] .season-feature .season-cta svg{transform:scaleX(-1)}
+.season-clock{direction:ltr;unicode-bidi:isolate}

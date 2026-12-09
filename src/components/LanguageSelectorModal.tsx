@@ -9,6 +9,7 @@ interface LanguageSelectorModalProps {
   t: Translations;
   onSelect: (lang: Language) => void;
   onClose: () => void;
+  gameCount?: number;
 }
 
 export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
@@ -17,6 +18,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
   t,
   onSelect,
   onClose,
+  gameCount,
 }) => {
   useEffect(() => {
     if (!open) return;
@@ -52,7 +54,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
               {t.languagePicker.title}
             </h2>
             <p className="mt-1 text-[12px] text-[#5C6475] leading-snug font-medium">
-              {t.languagePicker.subtitle}
+              {gameCount===undefined?t.languagePicker.subtitle:t.languagePicker.subtitle.replace(/32|٣٢/g,()=>new Intl.NumberFormat(lang,{useGrouping:false}).format(gameCount))}
             </p>
           </div>
           <button
