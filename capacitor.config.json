@@ -1,6 +1,6 @@
 {
-  "appId": "com.ugurbilgin.yilbasi",
-  "appName": "Yılbaşı",
+  "appId": "com.ugurbilgin.christmasbox",
+  "appName": "Christmas Box",
   "webDir": "dist",
   "ios": {
     "contentInset": "never"
