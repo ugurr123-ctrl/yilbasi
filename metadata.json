@@ -1,0 +1,6 @@
+{
+  "name": "00:00 — 2027 Yılbaşı Oyunları ve Hatıra Kamerası",
+  "description": "Bu gece bir daha yaşanmayacak. 2027 yılbaşı gecesine özel tam ekran kameralı parti oyunları, gerçek zamanlı geri sayım, fotoğraf kabini, zaman kapsülü ve gecenin filmi.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": []
+}

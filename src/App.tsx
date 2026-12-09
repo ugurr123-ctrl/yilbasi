@@ -1,0 +1,311 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { Camera, FolderHeart, Gamepad2, Globe, Home } from 'lucide-react';
+import { TRANSLATIONS, detectInitialLanguage, getLanguageMeta } from './i18n';
+import { AppScreen, Language, NavTab, StoredMemory } from './types';
+import { getAllMemories } from './lib/storage';
+import { syncClockOffset } from './lib/clock';
+import { HomeView } from './components/HomeView';
+import { GamesHubView } from './components/GamesHubView';
+import { CameraHubView } from './components/CameraHubView';
+import { MemoriesView } from './components/MemoriesView';
+import { GameSetupView } from './components/GameSetupView';
+import { GameCameraSession } from './components/GameCameraSession';
+import { CountdownCameraView } from './components/CountdownCameraView';
+import { MemoryPromptView } from './components/MemoryPromptView';
+import { PhotoBoothView } from './components/PhotoBoothView';
+import { TimeCapsuleView } from './components/TimeCapsuleView';
+import { NightMovieView } from './components/NightMovieView';
+import { NewYearAmbientBg } from './components/NewYearAmbientBg';
+import { LanguageSelectorModal } from './components/LanguageSelectorModal';
+
+export default function App() {
+  const [lang, setLang] = useState<Language>(() => detectInitialLanguage());
+  const [langModalOpen, setLangModalOpen] = useState(false);
+  const [screen, setScreen] = useState<AppScreen>({ view: 'tab', tab: 'home' });
+  const [memories, setMemories] = useState<StoredMemory[]>([]);
+
+  const t = TRANSLATIONS[lang];
+  const langMeta = getLanguageMeta(lang);
+
+  const loadMemories = useCallback(async () => {
+    try {
+      const items = await getAllMemories();
+      setMemories(items);
+    } catch {
+      // IndexedDB unavailable in private sandbox
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = langMeta.locale;
+    document.documentElement.dir = langMeta.dir;
+    document.title = `${t.brand} — ${t.slogan}`;
+  }, [langMeta.locale, langMeta.dir, t.brand, t.slogan]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [screen]);
+
+  useEffect(() => {
+    loadMemories();
+    syncClockOffset();
+  }, [loadMemories]);
+
+  // Check if any sealed time capsule just unlocked and notify locally if granted
+  useEffect(() => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const now = Date.now();
+    const due = memories.find(
+      (m) => m.category === 'capsule' && m.unlockAt && m.unlockAt <= now && !m.unlockedEarly
+    );
+    if (due) {
+      const notifiedKey = `capsule_notified_${due.id}`;
+      if (!localStorage.getItem(notifiedKey)) {
+        localStorage.setItem(notifiedKey, '1');
+        try {
+          new Notification(t.timeCapsule.notificationTitle, {
+            body: due.title,
+          });
+        } catch {
+          // Ignored
+        }
+      }
+    }
+  }, [memories, t.timeCapsule.notificationTitle]);
+
+  const handleSelectLanguage = (next: Language) => {
+    setLang(next);
+    try {
+      localStorage.setItem('midnight_0000_lang', next);
+    } catch {
+      // Ignored in private storage modes
+    }
+    const nextMeta = getLanguageMeta(next);
+    document.documentElement.lang = nextMeta.locale;
+    document.documentElement.dir = nextMeta.dir;
+  };
+
+  // Full-screen dedicated modal / camera workflows
+  if (screen.view === 'game-setup') {
+    return (
+      <GameSetupView
+        t={t}
+        lang={lang}
+        gameId={screen.gameId}
+        onBack={() => setScreen({ view: 'tab', tab: 'games' })}
+        onLaunch={(config) =>
+          setScreen({ view: 'game-play', gameId: screen.gameId, config })
+        }
+      />
+    );
+  }
+
+  if (screen.view === 'game-play') {
+    return (
+      <GameCameraSession
+        t={t}
+        lang={lang}
+        gameId={screen.gameId}
+        config={screen.config}
+        onClose={() => setScreen({ view: 'tab', tab: 'games' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  if (screen.view === 'countdown-setup' || screen.view === 'countdown-live') {
+    return (
+      <CountdownCameraView
+        t={t}
+        lang={lang}
+        initialMode={screen.view === 'countdown-live' ? 'live' : 'setup'}
+        initialPreview={screen.view === 'countdown-live' ? screen.previewMode : false}
+        initialVoice={screen.view === 'countdown-live' ? screen.voiceEnabled : true}
+        onClose={() => setScreen({ view: 'tab', tab: 'home' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  if (screen.view === 'memory-prompt-setup' || screen.view === 'memory-prompt-live') {
+    return (
+      <MemoryPromptView
+        t={t}
+        initialCategory={screen.categoryId}
+        onClose={() => setScreen({ view: 'tab', tab: 'home' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  if (screen.view === 'photo-booth') {
+    return (
+      <PhotoBoothView
+        t={t}
+        lang={lang}
+        onClose={() => setScreen({ view: 'tab', tab: 'home' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  if (screen.view === 'time-capsule-hub') {
+    return (
+      <TimeCapsuleView
+        t={t}
+        lang={lang}
+        capsules={memories.filter((m) => m.category === 'capsule')}
+        onClose={() => setScreen({ view: 'tab', tab: 'home' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  if (screen.view === 'night-movie') {
+    return (
+      <NightMovieView
+        t={t}
+        memories={memories}
+        onClose={() => setScreen({ view: 'tab', tab: 'home' })}
+        onMemorySaved={loadMemories}
+      />
+    );
+  }
+
+  const activeTab: NavTab = screen.view === 'tab' ? screen.tab : 'home';
+
+  const navItems: { id: NavTab; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: t.nav.home, icon: Home },
+    { id: 'games', label: t.nav.games, icon: Gamepad2 },
+    { id: 'camera', label: t.nav.camera, icon: Camera },
+    { id: 'memories', label: t.nav.memories, icon: FolderHeart },
+  ];
+
+  return (
+    <div className="relative min-h-screen bg-[#F8F5EE] text-[#141926] flex flex-col overflow-x-hidden">
+      <NewYearAmbientBg />
+      <LanguageSelectorModal
+        open={langModalOpen}
+        lang={lang}
+        t={t}
+        onSelect={handleSelectLanguage}
+        onClose={() => setLangModalOpen(false)}
+      />
+      {/* Clean 3-Zone Top Bar */}
+      <header className="sticky top-0 z-30 h-14 bg-[#FFFDF9]/90 backdrop-blur-xl border-b border-[#E7E0D2] shadow-[0_2px_14px_-8px_rgba(20,25,38,0.12)]">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-8 flex items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={() => setScreen({ view: 'tab', tab: 'home' })}
+            className="font-display text-2xl font-black tracking-tight text-[#C81D34] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0 tabular-nums"
+          >
+            00:00
+          </button>
+
+          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setScreen({ view: 'tab', tab: item.id })}
+                  className={`relative py-2 transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'text-[#141926]'
+                      : 'text-[#667085] hover:text-[#141926]'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span className="absolute inset-x-0 -bottom-[11px] h-[2.5px] rounded-full bg-[#C81D34]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setLangModalOpen(true)}
+            aria-label={t.languagePicker.title}
+            className="min-h-[38px] px-3.5 rounded-xl bg-white border border-[#E5DEC9] text-xs font-mono font-bold text-[#141926] hover:border-[#C81D34] shadow-2xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#C81D34]" />
+            <span>{langMeta.shortLabel}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main key={activeTab} className="relative z-10 flex-1 animate-view-enter">
+        {activeTab === 'home' && (
+          <HomeView
+            t={t}
+            lang={lang}
+            memoriesCount={memories.length}
+            onNavigate={setScreen}
+          />
+        )}
+        {activeTab === 'games' && (
+          <GamesHubView
+            t={t}
+            lang={lang}
+            onSelectGame={(gameId) => setScreen({ view: 'game-setup', gameId })}
+          />
+        )}
+        {activeTab === 'camera' && (
+          <CameraHubView t={t} onNavigate={setScreen} />
+        )}
+        {activeTab === 'memories' && (
+          <MemoriesView
+            t={t}
+            lang={lang}
+            memories={memories}
+            onRefresh={loadMemories}
+            onOpenNightMovie={() => setScreen({ view: 'night-movie' })}
+          />
+        )}
+      </main>
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav
+        aria-label="Primary Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FFFDF9]/92 backdrop-blur-xl border-t border-[#E7E0D2] shadow-[0_-6px_24px_-12px_rgba(20,25,38,0.16)] pb-safe"
+      >
+        <div className="grid grid-cols-4 h-16 items-center px-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setScreen({ view: 'tab', tab: item.id })}
+                className={`relative min-h-[48px] min-w-0 px-1 flex flex-col items-center justify-center gap-1 transition-colors ${
+                  active ? 'text-[#C81D34]' : 'text-[#667085] hover:text-[#141926]'
+                }`}
+              >
+                <span
+                  className={`flex items-center justify-center w-10 h-7 rounded-xl transition-colors ${
+                    active ? 'bg-[#C81D34]/10' : 'bg-transparent'
+                  }`}
+                >
+                  <Icon className={`w-5 h-5 shrink-0 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+                </span>
+                <span className={`max-w-full truncate text-[10px] sm:text-[11px] tracking-tight ${active ? 'font-bold' : 'font-semibold'}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
