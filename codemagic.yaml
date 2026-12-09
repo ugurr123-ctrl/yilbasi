@@ -1,0 +1,64 @@
+workflows:
+  ios-simulator:
+    name: Yılbaşı — iOS simulator (no signing)
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+    environment:
+      xcode: latest
+      node: v24
+    scripts:
+      - name: Install locked dependencies and sync Capacitor
+        script: |
+          set -euo pipefail
+          npm ci
+          npm run ios:sync
+      - name: Build unsigned iOS simulator app
+        script: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios-simulator \
+            CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build/ios-simulator/Build/Products/Debug-iphonesimulator/App.app Yilbasi-simulator.zip
+    artifacts:
+      - Yilbasi-simulator.zip
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-testflight:
+    name: Yılbaşı — signed TestFlight upload
+    instance_type: mac_mini_m2
+    max_build_duration: 35
+    integrations:
+      app_store_connect: Yilbasi Apple
+    environment:
+      xcode: latest
+      node: v24
+      groups:
+        - yilbasi_ios
+    scripts:
+      - name: Validate release settings and sync web content
+        script: |
+          set -euo pipefail
+          : "${IOS_BUNDLE_ID:?Set IOS_BUNDLE_ID in the yilbasi_ios group}"
+          : "${IOS_BUILD_NUMBER:?Set IOS_BUILD_NUMBER in the yilbasi_ios group}"
+          python3 scripts/set-ios-release.py
+          npm ci
+          npm run ios:sync
+      - name: Set up Apple distribution signing
+        script: |
+          set -euo pipefail
+          keychain initialize
+          app-store-connect fetch-signing-files "$IOS_BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Archive the signed IPA
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

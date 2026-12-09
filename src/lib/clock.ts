@@ -6,7 +6,8 @@ let isTimeVerified = false;
  * Falls back cleanly to local device clock if offline or header unavailable.
  */
 export async function syncClockOffset(): Promise<{ verified: boolean; offsetMs: number }> {
-  if (!navigator.onLine) {
+  // The packaged iOS app uses a local scheme, not a remote server clock.
+  if (!navigator.onLine || !/^https?:$/.test(window.location.protocol)) {
     return { verified: false, offsetMs: 0 };
   }
   try {
