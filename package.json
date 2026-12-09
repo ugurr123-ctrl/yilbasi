@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "test:seasonal": "node --import tsx --test src/seasonal/*.test.*",
     "ios:sync": "npm run build && cap sync ios"
   },
   "dependencies": {

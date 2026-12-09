@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, Camera } from 'lucide-react';
 import { GAMES_CATALOG } from '../data/games';
 import { Translations } from '../i18n';
@@ -16,6 +16,8 @@ interface HomeViewProps {
   lang: Language;
   memoriesCount: number;
   onNavigate: (screen: AppScreen) => void;
+  featuredShelf?: ReactNode;
+  leadShelf?: ReactNode;
 }
 
 const FEATURED_GAME_IDS: GameId[] = [
@@ -27,7 +29,7 @@ const FEATURED_GAME_IDS: GameId[] = [
   'poison-gift',
 ];
 
-export function HomeView({ t, lang, memoriesCount, onNavigate }: HomeViewProps) {
+export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, leadShelf }: HomeViewProps) {
   const [nowMs, setNowMs] = useState<number>(() => getVerifiedNow());
 
   useEffect(() => {
@@ -44,6 +46,8 @@ export function HomeView({ t, lang, memoriesCount, onNavigate }: HomeViewProps) 
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-6 pb-28 md:pb-16 space-y-12">
+      {leadShelf}
+
       {/* HERO: Festive Christmas Crimson Polka-Dot Stage */}
       <section className="relative rounded-[28px] overflow-hidden pattern-dots-red text-white p-6 sm:p-10 hero-stage-depth">
         {/* Subtle decorative champagne star glints in upper backdrop */}
@@ -132,7 +136,9 @@ export function HomeView({ t, lang, memoriesCount, onNavigate }: HomeViewProps) 
         </div>
       </section>
 
-      {/* TACTILE BOARD-GAME SHELF (All 7 Core Sections) */}
+      {featuredShelf}
+
+      {/* Original camera, countdown and memory tools */}
       <section aria-labelledby="explore-heading">
         <div className="flex items-baseline justify-between mb-5">
           <h2
@@ -146,33 +152,10 @@ export function HomeView({ t, lang, memoriesCount, onNavigate }: HomeViewProps) 
           </span>
         </div>
 
-        {/* Full-width Featured Games Pine-Green Banner */}
-        <button
-          type="button"
-          onClick={() => onNavigate({ view: 'tab', tab: 'games' })}
-          className="w-full group relative overflow-hidden rounded-[26px] pattern-dots-green text-white p-6 sm:p-7 text-start min-h-[154px] flex flex-col justify-between mb-4 card-tactile"
-        >
-          <div className="relative z-10 max-w-md">
-            <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight">
-              {t.home.sections.games.title}
-            </h3>
-            <p className="mt-1.5 text-sm text-white/90 font-medium leading-snug">
-              {t.home.sections.games.desc}
-            </p>
-          </div>
-          <div className="relative z-10 mt-5 flex items-center gap-3">
-            <span className="w-11 h-11 rounded-full bg-white text-[#141926] font-display font-black text-sm flex items-center justify-center shadow-sm tabular-nums">
-              {GAMES_CATALOG.length}
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-white/92">
-              {t.home.liveCameraGames}
-            </span>
-          </div>
-          <div className="absolute -bottom-4 -end-3 text-white/22 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-200 pointer-events-none">
-            <SectionCornerIcon section="games" className="w-28 h-28 sm:w-36 sm:h-36" />
-          </div>
+        <button type="button" onClick={()=>onNavigate({view:'tab',tab:'camera'})}
+          className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E5DEC9] bg-white px-4 text-sm font-bold text-[#262820]">
+          <Camera size={16} className="text-[#C81D34]"/> {t.nav.camera}
         </button>
-
         {/* 2-Column Mobile / 3-Column Desktop Vibrant Christmas Patterned Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {/* 2. Yeni Yıl Geri Sayımı */}

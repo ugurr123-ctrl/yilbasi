@@ -1,0 +1,82 @@
+/* Festive shelf: pine, cranberry, champagne and paper. Scoped to the expansion. */
+.season-shelf,.season-page,.season-session{--season-ink:#19241e;--season-pine:#143b2d;--season-cream:#fbf5e9;--season-red:#8f2238;--season-gold:#f3d694;--season-line:#e4d9c3;color:var(--season-ink)}
+.season-shelf,.season-page{display:grid;gap:1rem}
+.season-page,.season-session{width:min(100%,70rem);padding:1.5rem clamp(1rem,4vw,2rem) 7rem;margin:0 auto}
+.season-session{max-width:48rem;min-height:100dvh;padding-top:max(1rem,env(safe-area-inset-top));background:#f8f5ee}
+.season-session .season-card,.season-play,.season-queue-actions{margin-top:1rem}
+.season-heading h1,.season-heading h2,.season-session h1,.season-session h2{font-family:var(--font-display,system-ui);font-weight:850;line-height:1.08;text-wrap:balance}
+.season-heading h1,.season-session h1{font-size:clamp(2rem,7vw,3.5rem);margin:0}
+.season-heading h2{font-size:clamp(1.55rem,5vw,2.4rem);margin:0}
+.season-session h2{font-size:clamp(1.22rem,4.2vw,1.7rem);margin:0}
+.season-session h3{font-size:1.15rem;font-weight:800}
+.season-kicker,.season-feature small{font-weight:800;letter-spacing:.14em;font-size:.65rem;text-transform:uppercase}
+.season-heading .season-kicker{color:var(--season-red);margin:0 0 .25rem}
+.season-art{width:3.75rem;height:3.75rem;flex:none;color:inherit}
+.season-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,2vw,1rem)}
+.tone-pine{--tone:#153c2d;--tone-end:#0c231d;--tone-ink:#fbf5e9;--tone-art:#f3d694;--tone-border:#365644}
+.tone-red{--tone:#8e263b;--tone-end:#581827;--tone-ink:#fff7ee;--tone-art:#f3d694;--tone-border:#9b4856}
+.tone-midnight{--tone:#292841;--tone-end:#19142a;--tone-ink:#fff6ef;--tone-art:#f3d694;--tone-border:#544a65}
+.tone-cream{--tone:#fff9ec;--tone-end:#f2e6ca;--tone-ink:#272417;--tone-art:#795627;--tone-border:#decca4}
+.season-tile,.season-feature{border:1px solid var(--tone-border);background:radial-gradient(ellipse at 105% -10%,#ffffff18 5%,transparent 65%),linear-gradient(142deg,var(--tone),var(--tone-end));color:var(--tone-ink);border-radius:1.35rem;text-align:start;position:relative;overflow:hidden;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease;width:100%;box-shadow:0 9px 16px -14px #19180c88}
+.season-tile:hover,.season-feature:hover{transform:translateY(-2px);box-shadow:0 13px 20px -15px #19180cbd}
+.season-tile:active,.season-feature:active{transform:translateY(1px)}
+.season-tile{display:grid;align-content:space-between;gap:.45rem;min-height:9.4rem;padding:.8rem .9rem}
+.season-tile strong,.season-feature strong{display:block;font-weight:860;line-height:1.12;overflow-wrap:anywhere}
+.season-tile strong{font-size:clamp(.96rem,3.6vw,1.32rem);padding-inline-end:.5rem}
+.season-tile small{font-size:.72rem;opacity:.86}
+.season-tile .season-art,.season-feature .season-art{color:var(--tone-art)}
+.season-tile .season-arrow{position:absolute;inset-inline-end:.75rem;top:.95rem;opacity:.72}
+.season-game{min-height:13.1rem;align-content:start}
+.season-game p{font-size:.78rem;line-height:1.42;opacity:.91;margin:.12rem 0 0;overflow-wrap:anywhere}
+.season-feature{display:flex;justify-content:space-between;gap:.65rem;align-items:center;padding:clamp(1rem,4vw,2.25rem);min-height:10rem}
+.season-feature strong{font-size:clamp(1.35rem,5.1vw,2.9rem);margin:.25rem 0}
+.season-feature>span>span{display:block;font-size:.9rem;line-height:1.4;opacity:.9}
+.season-feature .season-art{width:clamp(4.2rem,18vw,10rem);height:clamp(4.2rem,18vw,10rem);transform:rotate(-7deg)}
+.season-feature .season-cta{display:flex;align-items:center;gap:.4rem;margin-top:.75rem;font-weight:800;color:var(--tone-art)}
+.season-search{display:flex;align-items:center;gap:.6rem;background:white;border:1px solid var(--season-line);border-radius:.9rem;padding:0 .85rem;color:var(--season-pine);min-height:3rem}
+.season-search input{border:0;background:transparent;width:100%;min-height:3rem;color:inherit}
+.season-session-head{text-align:center;margin:1.5rem 0;display:grid;justify-items:center;gap:.5rem}
+.season-session-head .season-art{width:5rem;height:5rem;color:var(--season-red)}
+.season-session-head>p:not(.season-kicker){max-width:37rem}
+.season-session-head .season-kicker{color:var(--season-red)}
+.season-card{border:1px solid var(--season-line);border-radius:1.15rem;background:#fffaf0;padding:clamp(.9rem,3vw,1.45rem);min-width:0;color:var(--season-ink)}
+.season-panel{display:grid;gap:.8rem;min-width:0}
+.season-panel p{overflow-wrap:anywhere}
+.season-panel canvas{display:block;max-width:100%;border-radius:.7rem}
+.season-panel label{display:grid;gap:.35rem;font-weight:750;min-width:0}
+.season-play>section,.season-play>div{border-radius:1.1rem}
+.season-actions,.season-session-top,.season-section-title,.season-trophy{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.season-session-top,.season-section-title{justify-content:space-between}
+.season-section-title>span,.season-clock{font-variant-numeric:tabular-nums;font-weight:800;color:#674b25}
+.season-clock{display:flex;align-items:center;gap:.35rem}
+.season-muted{color:#585249;font-size:.88rem;line-height:1.5}
+.season-error{color:#a22237;font-weight:750}
+.season-primary,.season-secondary,.season-choice{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.8rem;padding:.55rem .9rem;border-radius:.78rem;font-weight:800;line-height:1.22;text-wrap:pretty;transition:background .16s ease,transform .16s ease}
+.season-primary{color:#fffbf2;background:var(--season-pine);border:1px solid var(--season-pine)}
+.season-primary:hover{background:#20523d}
+.season-secondary,.season-choice{background:#fffdf8;border:1px solid #d8c9ad;color:#342d22}
+.season-secondary:hover,.season-choice:hover{background:#f4e8d4}
+.season-choice[aria-pressed=true],.season-choice[aria-selected=true]{border-color:var(--season-red);background:#fce4e0;color:#631728}
+.season-session button:disabled{opacity:.49;cursor:not-allowed}
+.season-shelf button:focus-visible,.season-page :is(button,input):focus-visible,.season-session :is(button,input,select,summary,textarea):focus-visible{outline:3px solid #ad6732;outline-offset:3px}
+.season-back{justify-self:start}
+.season-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.season-session :is(input:not([type=checkbox]),select,textarea){border:1px solid #d8c9ad;background:#fff;border-radius:.65rem;color:#221e17;min-width:0;min-height:2.65rem;padding:.5rem .65rem;max-width:100%}
+.season-inputs input{width:100%}
+.season-queue summary{cursor:pointer;font-weight:850}
+.season-queue ol{list-style:decimal;padding-inline-start:1.55rem;margin-top:.55rem}
+.season-queue li{padding:.15rem 0;color:#574e40}
+.season-queue .season-current{font-weight:850;color:var(--season-red)}
+.season-score{list-style:none;display:grid;gap:.35rem}
+.season-score li{display:flex;align-items:center;justify-content:space-between;padding:.55rem .7rem;border-radius:.6rem;background:#f2e8d3;gap:.6rem;overflow-wrap:anywhere}
+.season-score .season-leader{background:#dce8da}
+.season-overlay{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:1rem;background:#102119c9;overflow:auto}
+.season-overlay>.season-card{width:min(100%,28rem);box-shadow:0 20px 80px #0004;position:relative}
+.season-celebrate>.season-card{text-align:center;justify-items:center;animation:season-pop .45s ease-out}
+.season-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.season-confetti i{position:absolute;top:0;background:#eebd5b;width:9px;height:15px;animation:season-fall 3s linear 2 both;border-radius:2px}
+.season-confetti i:nth-child(3n){background:#ce4255}.season-confetti i:nth-child(4n){background:#6fc697}
+@keyframes season-fall{from{transform:translateY(-12vh) rotate(0deg)}to{transform:translateY(110vh) rotate(400deg)}}
+@keyframes season-pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:360px){.season-tile{padding:.65rem}.season-game{min-height:14rem}.season-feature{padding:.85rem}.season-inputs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.season-shelf *,.season-page *,.season-session *{animation-duration:.01ms!important;transition-duration:.01ms!important}.season-confetti{display:none}}

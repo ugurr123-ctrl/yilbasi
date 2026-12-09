@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Camera, FolderHeart, Gamepad2, Globe, Home } from 'lucide-react';
+import { ArrowLeft, Clock3, Gamepad2, Globe, Home } from 'lucide-react';
 import { TRANSLATIONS, detectInitialLanguage, getLanguageMeta } from './i18n';
 import { AppScreen, Language, NavTab, StoredMemory } from './types';
 import { getAllMemories } from './lib/storage';
@@ -23,10 +23,20 @@ import { NightMovieView } from './components/NightMovieView';
 import { NewYearAmbientBg } from './components/NewYearAmbientBg';
 import { LanguageSelectorModal } from './components/LanguageSelectorModal';
 
+import { type Category, type SeasonalGame } from './seasonal/catalog';
+import { SeasonalHome, SeasonalHub, VideoShelf } from './seasonal/Hub';
+import { SeasonalSession } from './seasonal/Session';
+import { GAMES_CATALOG } from './data/games';
+
+const countdownLabel:Record<Language,string>={tr:'Geri Sayım',en:'Countdown',es:'Cuenta atrás',fr:'Compte à rebours',de:'Countdown',it:'Conto alla rovescia',pt:'Contagem',ru:'Отсчёт',ar:'العد التنازلي',ja:'カウントダウン',ko:'카운트다운',zh:'倒计时'};
+
 export default function App() {
   const [lang, setLang] = useState<Language>(() => detectInitialLanguage());
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [screen, setScreen] = useState<AppScreen>({ view: 'tab', tab: 'home' });
+  const [category,setCategory]=useState<Category|null>(null);
+  const [seasonRun,setSeasonRun]=useState<{game?:SeasonalGame;team?:boolean}|null>(null);
+  const selectCategory=(key:Category)=>{setCategory(key);setScreen({view:'tab',tab:'games'});};
   const [memories, setMemories] = useState<StoredMemory[]>([]);
 
   const t = TRANSLATIONS[lang];
@@ -89,6 +99,12 @@ export default function App() {
     document.documentElement.lang = nextMeta.locale;
     document.documentElement.dir = nextMeta.dir;
   };
+
+  useEffect(()=>{
+    window.scrollTo({top:0,behavior:'instant' as ScrollBehavior});
+  },[category,seasonRun]);
+
+  if(seasonRun) return <SeasonalSession game={seasonRun.game} team={seasonRun.team} lang={lang} onClose={()=>setSeasonRun(null)}/>;
 
   // Full-screen dedicated modal / camera workflows
   if (screen.view === 'game-setup') {
@@ -179,12 +195,17 @@ export default function App() {
 
   const activeTab: NavTab = screen.view === 'tab' ? screen.tab : 'home';
 
-  const navItems: { id: NavTab; label: string; icon: typeof Home }[] = [
+  const navItems: { id: 'home'|'games'|'countdown'; label: string; icon: typeof Home }[] = [
     { id: 'home', label: t.nav.home, icon: Home },
     { id: 'games', label: t.nav.games, icon: Gamepad2 },
-    { id: 'camera', label: t.nav.camera, icon: Camera },
-    { id: 'memories', label: t.nav.memories, icon: FolderHeart },
+    { id: 'countdown', label: countdownLabel[lang], icon: Clock3 },
   ];
+
+  const openNav=(id:typeof navItems[number]['id'])=>{
+    if(id==='countdown'){setScreen({view:'countdown-setup'});return;}
+    if(id==='games')setCategory(null);
+    setScreen({view:'tab',tab:id});
+  };
 
   return (
     <div className="relative min-h-screen bg-[#F8F5EE] text-[#141926] flex flex-col overflow-x-hidden">
@@ -202,9 +223,9 @@ export default function App() {
           <button
             type="button"
             onClick={() => setScreen({ view: 'tab', tab: 'home' })}
-            className="font-display text-2xl font-black tracking-tight text-[#C81D34] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0 tabular-nums"
+            className="font-display text-lg sm:text-2xl font-black tracking-tight text-[#C81D34] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0 tabular-nums"
           >
-            00:00
+            Christmas Box
           </button>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-semibold">
@@ -214,7 +235,8 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setScreen({ view: 'tab', tab: item.id })}
+                  onClick={() => openNav(item.id)}
+                  aria-current={active?'page':undefined}
                   className={`relative py-2 transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'text-[#141926]'
@@ -249,16 +271,18 @@ export default function App() {
             t={t}
             lang={lang}
             memoriesCount={memories.length}
-            onNavigate={setScreen}
+            onNavigate={(next)=>{if(next.view==='game-setup'||next.view==='tab'&&next.tab==='games')setCategory('video');setScreen(next);}}
+            leadShelf={<VideoShelf lang={lang} count={GAMES_CATALOG.length} onCategory={selectCategory}/>}
+            featuredShelf={<SeasonalHome lang={lang} onCategory={selectCategory} onParty={()=>setSeasonRun({})}/>}
           />
         )}
-        {activeTab === 'games' && (
-          <GamesHubView
-            t={t}
-            lang={lang}
-            onSelectGame={(gameId) => setScreen({ view: 'game-setup', gameId })}
-          />
-        )}
+        {activeTab === 'games' && (category==='video'?<>
+          <div className="season-shelf w-full max-w-6xl mx-auto px-4 sm:px-8 pt-5">
+            <button type="button" className="season-secondary season-back" onClick={()=>setCategory(null)}><ArrowLeft size={16}/>{lang==='tr'?'Tüm kategoriler':'All categories'}</button>
+          </div>
+          <GamesHubView t={t} lang={lang} onSelectGame={(gameId)=>setScreen({view:'game-setup',gameId})}/>
+        </>:<SeasonalHub key={category??'all'} lang={lang} count={GAMES_CATALOG.length} category={category} onCategory={selectCategory}
+          onParty={()=>setSeasonRun({})} onBack={()=>setCategory(null)} onPick={(game,team)=>setSeasonRun({game,team})}/>)}
         {activeTab === 'camera' && (
           <CameraHubView t={t} onNavigate={setScreen} />
         )}
@@ -278,7 +302,7 @@ export default function App() {
         aria-label="Primary Navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FFFDF9]/92 backdrop-blur-xl border-t border-[#E7E0D2] shadow-[0_-6px_24px_-12px_rgba(20,25,38,0.16)] pb-safe"
       >
-        <div className="grid grid-cols-4 h-16 items-center px-1">
+        <div className="grid grid-cols-3 h-16 items-center px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -286,7 +310,8 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setScreen({ view: 'tab', tab: item.id })}
+                onClick={() => openNav(item.id)}
+                  aria-current={active?'page':undefined}
                 className={`relative min-h-[48px] min-w-0 px-1 flex flex-col items-center justify-center gap-1 transition-colors ${
                   active ? 'text-[#C81D34]' : 'text-[#667085] hover:text-[#141926]'
                 }`}
