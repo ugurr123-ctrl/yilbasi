@@ -26,6 +26,13 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>ChristmasPremiumProductIDs</key>
+	<dict>
+		<key>monthly</key>
+		<string>com.ugurbilgin.christmasbox.premium.monthly</string>
+		<key>annual</key>
+		<string>com.ugurbilgin.christmasbox.premium.annual</string>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

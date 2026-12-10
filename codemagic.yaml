@@ -32,7 +32,7 @@ workflows:
         - pattern: '*'
           include: false
           source: true
-        - pattern: release/christmas-box-game-refresh
+        - pattern: ci/christmas-box-premium-11
           include: true
           source: true
       cancel_previous_builds: false
@@ -62,7 +62,7 @@ workflows:
       - name: Set up Apple distribution signing
         script: |
           set -euo pipefail
-          xcode-project use-profiles --project ios/App/App.xcodeproj
+          xcode-project use-profiles --project ios/App/App.xcodeproj --custom-export-options='{"testFlightInternalTestingOnly":true}'
       - name: Archive the signed IPA
         script: |
           set -euo pipefail

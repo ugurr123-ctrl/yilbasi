@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Clock3, Gamepad2, Globe, Home } from 'lucide-react';
+import { ArrowLeft, Clock3, Crown, Gamepad2, Globe, Home } from 'lucide-react';
 import { TRANSLATIONS, detectInitialLanguage, getLanguageMeta } from './i18n';
 import { AppScreen, Language, NavTab, StoredMemory } from './types';
 import { getAllMemories } from './lib/storage';
@@ -21,6 +21,8 @@ import { PhotoBoothView } from './components/PhotoBoothView';
 import { TimeCapsuleView } from './components/TimeCapsuleView';
 import { NightMovieView } from './components/NightMovieView';
 import { NewYearAmbientBg } from './components/NewYearAmbientBg';
+import { PremiumView } from './components/PremiumView';
+import { isIOSPremium } from './lib/premium';
 import { LanguageSelectorModal } from './components/LanguageSelectorModal';
 
 import { GAMES, type Category, type SeasonalGame } from './seasonal/catalog';
@@ -37,6 +39,7 @@ const countdownLabel:Record<Language,string>={tr:'Geri Sayım',en:'Countdown',es
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => detectInitialLanguage());
+  const [premiumOpen, setPremiumOpen] = useState(false);
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [screen, setScreen] = useState<AppScreen>({ view: 'tab', tab: 'home' });
   const [category,setCategory]=useState<Category|null>(null);
@@ -109,6 +112,7 @@ export default function App() {
     window.scrollTo({top:0,behavior:'instant' as ScrollBehavior});
   },[category,seasonRun]);
 
+  if(premiumOpen && isIOSPremium) return <PremiumView lang={lang} onBack={()=>setPremiumOpen(false)}/>;
   if(seasonRun) return <SeasonalSession game={seasonRun.game} team={seasonRun.team} lang={lang} onClose={()=>setSeasonRun(null)}/>;
 
   // Full-screen dedicated modal / camera workflows
@@ -200,13 +204,16 @@ export default function App() {
 
   const activeTab: NavTab = screen.view === 'tab' ? screen.tab : 'home';
 
-  const navItems: { id: 'home'|'games'|'countdown'; label: string; icon: typeof Home }[] = [
+  const navItems: { id: 'home'|'games'|'countdown'|'premium'; label: string; icon: typeof Home }[] = [
     { id: 'home', label: t.nav.home, icon: Home },
     { id: 'games', label: t.nav.games, icon: Gamepad2 },
     { id: 'countdown', label: countdownLabel[lang], icon: Clock3 },
   ];
 
+  if(isIOSPremium) navItems.push({id:'premium',label:'Premium',icon:Crown});
+
   const openNav=(id:typeof navItems[number]['id'])=>{
+    if(id==='premium'){setPremiumOpen(true);return;}
     if(id==='countdown'){setScreen({view:'countdown-setup'});return;}
     if(id==='games')setCategory(null);
     setScreen({view:'tab',tab:id});
@@ -308,7 +315,7 @@ export default function App() {
         aria-label={seasonText(lang,"Primary Navigation","Ana menü")}
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FFFDF9]/92 backdrop-blur-xl border-t border-[#E7E0D2] shadow-[0_-6px_24px_-12px_rgba(20,25,38,0.16)] pb-safe"
       >
-        <div className="grid grid-cols-3 h-16 items-center px-1">
+        <div className={`grid ${isIOSPremium ? "grid-cols-4" : "grid-cols-3"} h-16 items-center px-1`}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
