@@ -22,7 +22,9 @@ import { TimeCapsuleView } from './components/TimeCapsuleView';
 import { NightMovieView } from './components/NightMovieView';
 import { NewYearAmbientBg } from './components/NewYearAmbientBg';
 import { PremiumView } from './components/PremiumView';
-import { isIOSPremium } from './lib/premium';
+import { isIOSPremium, premiumBridge, type PremiumBridge } from './lib/premium';
+import { canPlayGame, isFreeVideoGame } from './lib/gameAccess';
+import { useGameEntitlement } from './lib/useGameEntitlement';
 import { LanguageSelectorModal } from './components/LanguageSelectorModal';
 
 import { GAMES, type Category, type SeasonalGame } from './seasonal/catalog';
@@ -37,13 +39,30 @@ import { GAMES_CATALOG } from './data/games';
 
 const countdownLabel:Record<Language,string>={tr:'Geri Sayım',en:'Countdown',es:'Cuenta atrás',fr:'Compte à rebours',de:'Countdown',it:'Conto alla rovescia',pt:'Contagem',ru:'Отсчёт',ar:'العد التنازلي',ja:'カウントダウン',ko:'카운트다운',zh:'倒计时'};
 
-export default function App() {
+const livePayments = {native: isIOSPremium, bridge: premiumBridge};
+type AppOptions = { payments?: {native:boolean; bridge:PremiumBridge} };
+
+export default function App({ payments = livePayments }: AppOptions = {}) {
+  const verifiedEntitlement = useGameEntitlement(payments.native, payments.bridge);
+  const premiumGamesAllowed = !payments.native || verifiedEntitlement;
   const [lang, setLang] = useState<Language>(() => detectInitialLanguage());
   const [premiumOpen, setPremiumOpen] = useState(false);
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [screen, setScreen] = useState<AppScreen>({ view: 'tab', tab: 'home' });
   const [category,setCategory]=useState<Category|null>(null);
   const [seasonRun,setSeasonRun]=useState<{game?:SeasonalGame;team?:boolean}|null>(null);
+  const navigate=(next:AppScreen) => {
+    if ((next.view==='game-setup' || next.view==='game-play') && !canPlayGame('video',next.gameId,payments.native,verifiedEntitlement)) {
+      setPremiumOpen(true);
+      return;
+    }
+    if (next.view==='game-setup') setCategory('video');
+    setScreen(next);
+  };
+  const selectSeasonal=(game:SeasonalGame,team:boolean)=>{
+    if (!canPlayGame('seasonal',game[0],payments.native,verifiedEntitlement)) {setPremiumOpen(true);return;}
+    setSeasonRun({game,team});
+  };
   const selectCategory=(key:Category)=>{setCategory(key);setScreen({view:'tab',tab:'games'});};
   const [memories, setMemories] = useState<StoredMemory[]>([]);
 
@@ -112,8 +131,17 @@ export default function App() {
     window.scrollTo({top:0,behavior:'instant' as ScrollBehavior});
   },[category,seasonRun]);
 
-  if(premiumOpen && isIOSPremium) return <PremiumView lang={lang} onBack={()=>setPremiumOpen(false)}/>;
-  if(seasonRun) return <SeasonalSession game={seasonRun.game} team={seasonRun.team} lang={lang} onClose={()=>setSeasonRun(null)}/>;
+  const blockedVideo = (screen.view==='game-setup' || screen.view==='game-play') &&
+    !canPlayGame('video',screen.gameId,payments.native,verifiedEntitlement);
+  const blockedSeasonal = !!seasonRun?.game &&
+    !canPlayGame('seasonal',seasonRun.game[0],payments.native,verifiedEntitlement);
+  if (payments.native && (premiumOpen || blockedVideo || blockedSeasonal)) return <PremiumView lang={lang} bridge={payments.bridge}
+    onBack={()=>{
+      setPremiumOpen(false);
+      if (blockedVideo) {setCategory('video');setScreen({view:'tab',tab:'games'});}
+      if (blockedSeasonal) setSeasonRun(null);
+    }}/>;
+  if(seasonRun) return <SeasonalSession game={seasonRun.game} team={seasonRun.team} lang={lang} premiumGamesAllowed={premiumGamesAllowed} onClose={()=>setSeasonRun(null)}/>;
 
   // Full-screen dedicated modal / camera workflows
   if (screen.view === 'game-setup') {
@@ -124,7 +152,7 @@ export default function App() {
         gameId={screen.gameId}
         onBack={() => setScreen({ view: 'tab', tab: 'games' })}
         onLaunch={(config) =>
-          setScreen({ view: 'game-play', gameId: screen.gameId, config })
+          navigate({ view: 'game-play', gameId: screen.gameId, config })
         }
       />
     );
@@ -210,7 +238,7 @@ export default function App() {
     { id: 'countdown', label: countdownLabel[lang], icon: Clock3 },
   ];
 
-  if(isIOSPremium) navItems.push({id:'premium',label:'Premium',icon:Crown});
+  if(payments.native) navItems.push({id:'premium',label:'Premium',icon:Crown});
 
   const openNav=(id:typeof navItems[number]['id'])=>{
     if(id==='premium'){setPremiumOpen(true);return;}
@@ -284,7 +312,8 @@ export default function App() {
             t={t}
             lang={lang}
             memoriesCount={memories.length}
-            onNavigate={(next)=>{if(next.view==='game-setup'||next.view==='tab'&&next.tab==='games')setCategory('video');setScreen(next);}}
+            onNavigate={(next)=>{if(next.view==='tab'&&next.tab==='games')setCategory('video');navigate(next);}}
+            premiumTiers={payments.native}
             leadShelf={<VideoShelf lang={lang} count={GAMES_CATALOG.length} onCategory={selectCategory}/>}
             featuredShelf={<SeasonalHome lang={lang} onCategory={selectCategory} onParty={()=>setSeasonRun({})}/>}
           />
@@ -293,11 +322,11 @@ export default function App() {
           <div className="season-shelf w-full max-w-6xl mx-auto px-4 sm:px-8 pt-5">
             <button type="button" className="season-secondary season-back" onClick={()=>setCategory(null)}><ArrowLeft size={16}/>{seasonText(lang,'All categories','Tüm kategoriler')}</button>
           </div>
-          <GamesHubView t={t} lang={lang} onSelectGame={(gameId)=>setScreen({view:'game-setup',gameId})}/>
+          <GamesHubView t={t} lang={lang} premiumTiers={payments.native} onSelectGame={(gameId)=>navigate({view:'game-setup',gameId})}/>
         </>:<SeasonalHub key={category??'all'} lang={lang} count={GAMES_CATALOG.length} category={category} onCategory={selectCategory}
-          onParty={()=>setSeasonRun({})} onBack={()=>setCategory(null)} onPick={(game,team)=>setSeasonRun({game,team})}/>)}
+          onParty={()=>setSeasonRun({})} onBack={()=>setCategory(null)} onPick={selectSeasonal} premiumTiers={payments.native}/>)}
         {activeTab === 'camera' && (
-          <CameraHubView t={t} onNavigate={setScreen} />
+          <CameraHubView t={t} onNavigate={navigate} allowVideo={(id)=>premiumGamesAllowed||isFreeVideoGame(id)} />
         )}
         {activeTab === 'memories' && (
           <MemoriesView
@@ -315,7 +344,7 @@ export default function App() {
         aria-label={seasonText(lang,"Primary Navigation","Ana menü")}
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FFFDF9]/92 backdrop-blur-xl border-t border-[#E7E0D2] shadow-[0_-6px_24px_-12px_rgba(20,25,38,0.16)] pb-safe"
       >
-        <div className={`grid ${isIOSPremium ? "grid-cols-4" : "grid-cols-3"} h-16 items-center px-1`}>
+        <div className={`grid ${payments.native ? "grid-cols-4" : "grid-cols-3"} h-16 items-center px-1`}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;

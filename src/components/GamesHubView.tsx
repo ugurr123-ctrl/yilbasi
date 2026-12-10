@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
+import { GamePremiumBadge } from './GamePremiumBadge';
+import { isFreeVideoGame } from '../lib/gameAccess';
 import { GameCategoryTag, GAMES_CATALOG } from '../data/games';
 import { Translations } from '../i18n';
 import { getLanguageMeta } from '../i18n/languages';
@@ -10,11 +12,12 @@ interface GamesHubViewProps {
   t: Translations;
   lang: Language;
   onSelectGame: (gameId: GameId) => void;
+  premiumTiers?: boolean;
 }
 
 type FilterOption = 'all' | GameCategoryTag;
 
-export function GamesHubView({ t, lang, onSelectGame }: GamesHubViewProps) {
+export function GamesHubView({ t, lang, onSelectGame, premiumTiers = false }: GamesHubViewProps) {
   const [filter, setFilter] = useState<FilterOption>('all');
   const [query, setQuery] = useState<string>('');
 
@@ -29,7 +32,9 @@ export function GamesHubView({ t, lang, onSelectGame }: GamesHubViewProps) {
   const filteredGames = useMemo(() => {
     const locale = getLanguageMeta(lang).locale;
     const q = query.trim().toLocaleLowerCase(locale);
-    return GAMES_CATALOG.map((game, idx) => ({ game, idx })).filter(({ game }) => {
+    const catalog = GAMES_CATALOG.map((game, idx) => ({ game, idx }));
+    if (premiumTiers) catalog.sort((a,b) => Number(isFreeVideoGame(b.game.id))-Number(isFreeVideoGame(a.game.id)));
+    return catalog.filter(({ game }) => {
       if (filter !== 'all' && game.tag !== filter) return false;
       if (!q) return true;
       return (
@@ -37,7 +42,7 @@ export function GamesHubView({ t, lang, onSelectGame }: GamesHubViewProps) {
         game.shortDesc[lang].toLocaleLowerCase(locale).includes(q)
       );
     });
-  }, [filter, lang, query]);
+  }, [filter, lang, query, premiumTiers]);
 
   return (
     <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-6 pb-28 md:pb-16">
@@ -142,6 +147,7 @@ export function GamesHubView({ t, lang, onSelectGame }: GamesHubViewProps) {
             return (
               <button
                 key={game.id}
+                data-video-game={game.id}
                 type="button"
                 onClick={() => onSelectGame(game.id)}
                 className={`group relative overflow-hidden rounded-3xl ${theme.patternClass} ${textColor} p-4 sm:p-5 text-start min-h-[168px] flex flex-col justify-between card-tactile`}
@@ -150,6 +156,7 @@ export function GamesHubView({ t, lang, onSelectGame }: GamesHubViewProps) {
                   <h3 className="font-display text-[15px] sm:text-lg font-black uppercase leading-tight break-words [overflow-wrap:anywhere]">
                     {game.title[lang]}
                   </h3>
+                  {premiumTiers && !isFreeVideoGame(game.id) && <GamePremiumBadge/>}
                   <p className={`mt-1.5 text-xs ${subColor} leading-snug line-clamp-2 font-medium`}>
                     {game.shortDesc[lang]}
                   </p>

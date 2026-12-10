@@ -1,3 +1,4 @@
+import { isFreeSeasonalGame } from '../lib/gameAccess';
 import { seasonText } from './l10n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock3, Minus, Plus, Trophy, X } from 'lucide-react';
@@ -14,8 +15,8 @@ export function resolvePlayerNames(input:string[],language:string|boolean,team:b
   return new Set(result.map(x=>x.toLocaleLowerCase(lang))).size===result.length?result:null;
 }
 type Launch = {players:string[]; seed:number; schedule:SeasonalId[]; deadline:number|null; midnight:number|null};
-type Props = { game?:SeasonalGame; lang:string; team?:boolean; onClose:()=>void };
-export function SeasonalSession({game,lang,team=false,onClose}:Props){
+type Props = { game?:SeasonalGame; lang:string; team?:boolean; premiumGamesAllowed?:boolean; onClose:()=>void };
+export function SeasonalSession({game,lang,team=false,premiumGamesAllowed=true,onClose}:Props){
  const isParty=!game;
  const min=game?.[4]??2;
  const [names,setNames]=useState<string[]>(Array.from({length:team?2:min},()=>''));
@@ -30,10 +31,21 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
  const [nameError,setNameError]=useState(false);
  const [started,setStarted]=useState(false);
  const [ended,setEnded]=useState(false);
- const current=launch?gameById(launch.schedule[round]):undefined;
+ const candidate=launch?gameById(launch.schedule[round]):undefined;
+ // If a subscription lapses during a party, skip paid rounds and keep scores already earned.
+ const withheld=!!candidate&&!premiumGamesAllowed&&!isFreeSeasonalGame(candidate[0]);
+ const current=withheld?undefined:candidate;
+ const visibleQueue=launch?.schedule.map((id,index)=>({id,index})).filter(({id,index})=>index<round||premiumGamesAllowed||isFreeSeasonalGame(id))??[];
+ const queuePosition=visibleQueue.findIndex(item=>item.index===round)+1;
+ useEffect(()=>{
+   if(!launch||!isParty||!withheld)return;
+   const next=launch.schedule.findIndex((id,index)=>index>round&&isFreeSeasonalGame(id));
+   setStarted(false);
+   setRound(next===-1?launch.schedule.length:next);
+ },[launch,isParty,withheld,round]);
  const expired=!!launch?.deadline&&now>=launch.deadline;
  const done=ended||expired||!!launch&&!current;
- const finalRound = !!launch&&round===launch.schedule.length-1;
+ const finalRound = !!launch&&queuePosition===visibleQueue.length;
  const revealMidnight=launch?.midnight!=null&&!closedMidnight&&now>=launch.midnight;
 
  useEffect(()=>{
@@ -52,7 +64,9 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
    const seed=realNow>>>0;
    const midnight=nextLocalMidnight(realNow);
    const deadline=realNow+minutes*60_000;
-   const schedule=game?[game[0]]:buildPartyQueue(players.length,minutes,seed);
+   const allowed=(id:SeasonalId)=>premiumGamesAllowed||isFreeSeasonalGame(id);
+   if(game&&!allowed(game[0]))return;
+   const schedule=game?[game[0]]:buildPartyQueue(players.length,minutes,seed,allowed);
    setNow(realNow);
    setLaunch({ players, seed, schedule, deadline:isParty?deadline:null, midnight:isParty?midnight:null });
    setStarted(!isParty);
@@ -93,11 +107,11 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
     <button className="season-primary" type="submit">{isParty?(seasonText(lang, "Start party", "Partiyi başlat")):(seasonText(lang, "Start game", "Oyuna başla"))} <ArrowRight size={17}/></button>
   </form>}
   {launch&&!done&&current&&isParty&&<details className="season-card season-queue" open={!started||undefined}>
-    <summary>{seasonText(lang, "Game queue", "Oyun sırası")} · {Math.min(round+1,launch.schedule.length)} / {launch.schedule.length}</summary>
-    <ol>{launch.schedule.map((id,i)=><li key={id} className={i===round?'season-current':''}>{titleFor(gameById(id)!,lang)} {i<round?(results[i]?'✓':seasonText(lang, "(skipped)", "(pas)")):''}</li>)}</ol>
+    <summary>{seasonText(lang, "Game queue", "Oyun sırası")} · {queuePosition} / {visibleQueue.length}</summary>
+    <ol>{visibleQueue.map(({id,index:i})=><li key={id} className={i===round?'season-current':''}>{titleFor(gameById(id)!,lang)} {i<round?(results[i]?'✓':seasonText(lang, "(skipped)", "(pas)")):''}</li>)}</ol>
   </details>}
   {launch&&!done&&current&&!(round in results)&&started&&<div key={round} className="season-play">
-    {isParty&&<div className="season-section-title"><h2>{titleFor(current,lang)}</h2><span>{round+1} / {launch.schedule.length}</span></div>}
+    {isParty&&<div className="season-section-title"><h2>{titleFor(current,lang)}</h2><span>{queuePosition} / {visibleQueue.length}</span></div>}
     {current[1]==='christmas'?<ChristmasGames id={current[0]} players={launch.players} lang={lang} seed={launch.seed+round} teamMode={team} onFinish={onFinish}/>:
       current[1]==='year'?<YearGames id={current[0]} players={launch.players} lang={lang} seed={launch.seed+round} teamMode={team} onFinish={onFinish}/>:
       <SocialGames id={current[0]} players={launch.players} lang={lang} seed={launch.seed+round} teamMode={team} onFinish={onFinish}/>}

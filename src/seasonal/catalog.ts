@@ -46,9 +46,9 @@ export function shuffled<T>(items:readonly T[],seed:number) {
   return a;
 }
 const PARTY_POOLS:readonly Category[]=['quick','christmas','new-year','team','family','friends'];
-export function buildPartyQueue(playerCount:number,minutes:number,seed:number):SeasonalId[] {
+export function buildPartyQueue(playerCount:number,minutes:number,seed:number,allowed:(id:SeasonalId)=>boolean=()=>true):SeasonalId[] {
   const limit=Math.min(12,Math.max(3,Math.ceil(minutes/5)));
-  const eligible=GAMES.filter(x=>x[4]<=playerCount);
+  const eligible=GAMES.filter(x=>x[4]<=playerCount&&allowed(x[0]));
   const remaining=shuffled(eligible,seed);
   const picked:SeasonalId[]=[];
   for(let i=0;picked.length<limit&&remaining.length;i++){

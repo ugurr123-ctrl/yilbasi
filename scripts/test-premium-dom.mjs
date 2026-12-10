@@ -29,7 +29,7 @@ try {
   const listeners=new Map();
   const bridge={
     getStatus:async()=>({active:isActive,configured:true}),
-    getProducts:async()=>{if(storeError)throw Error();return {plans:[{kind:'annual',displayPrice:'$24.99'},{kind:'monthly',displayPrice:'$4.99'}]};},
+    getProducts:async()=>{if(storeError)throw Error();return {annualBetterValue:true,plans:[{kind:'annual',displayPrice:'$24.99'},{kind:'monthly',displayPrice:'$4.99'}]};},
     purchase:async({kind})=>{purchases.push(kind);if(fail)throw Error();isActive=outcome==='purchased';return {result:outcome,active:isActive};},
     restore:async()=>{restored++;return {active:isActive};},
     manage:async()=>{managed++;return {active:isActive};},
@@ -40,7 +40,7 @@ try {
   const press=(name)=>{assert.ok(b(name), `Expected ${name}`);return act(async()=>b(name).click());};
   const emit=(name,payload)=>act(async()=>listeners.get(name)(payload));
   await act(async()=>{mounted=mount(bridge,()=>backed++);});
-  assert.match(text(), /Yearly\s*\$24.99/);
+  assert.match(text(), /Yearly.*\$24.99/);
   assert.match(text(), /Monthly\s*\$4.99/);
   assert.equal(b('Play'),undefined);
   await press('Subscribe for $24.99 / year');
@@ -83,7 +83,7 @@ try {
   await press('Restore purchases');
   assert.match(text(), /Premium is active/);
   assert.equal(restored,2);
-  await press('Back');
+  await press('Continue with free games');
   assert.equal(backed,1);
   assert.equal(packs.length,2);
   for(const p of packs) for(const l of ['tr','en']) {

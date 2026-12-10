@@ -108,11 +108,18 @@ final class ChristmasPremiumPlugin: CAPPlugin, CAPBridgedPlugin {
             do {
                 let ids = productIDs
                 let products = try await Product.products(for: Array(ids.values))
-                let plans: [[String: Any]] = ["monthly","annual"].compactMap { kind in
-                    guard let product = products.first(where: { $0.id == ids[kind] }), matches(product, kind: kind) else { return nil }
-                    return ["kind": kind, "displayPrice": product.displayPrice]
+                let monthly = products.first { $0.id == ids["monthly"] && matches($0, kind: "monthly") }
+                let annual = products.first { $0.id == ids["annual"] && matches($0, kind: "annual") }
+                let plans: [[String: Any]] = [("annual", annual), ("monthly", monthly)].compactMap { entry in
+                    guard let product = entry.1 else { return nil }
+                    return ["kind": entry.0, "displayPrice": product.displayPrice]
                 }
-                call.resolve(["plans": plans])
+                var annualBetterValue = false
+                if let monthly, let annual, monthly.price > 0, annual.price > 0,
+                   monthly.priceFormatStyle.currencyCode == annual.priceFormatStyle.currencyCode {
+                    annualBetterValue = annual.price < monthly.price * 12
+                }
+                call.resolve(["plans": plans, "annualBetterValue": annualBetterValue])
             } catch {
                 call.reject("Could not load App Store products.", "PRODUCTS")
             }

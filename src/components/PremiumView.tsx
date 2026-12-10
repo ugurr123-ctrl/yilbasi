@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Crown, Gift, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight, Check, Crown, Gift, X } from 'lucide-react';
 import { premiumBridge, type Kind, type Plan, type PremiumBridge } from '../lib/premium';
+import { SeasonArt } from '../seasonal/Art';
 import { packs } from './premiumPacks';
 import './premium.css';
 
 const copy = {
   en: {
-    heading:'Christmas Box Premium', lead:'Put one more game on the table.', desc:'Play original bonus decks with friends and family, on one phone.',
+    heading:'Christmas Box Premium', lead:'Keep the party going.', desc:'Unlock 46 additional games and two bonus decks on one phone.',
+    close:'Continue with free games', videoGames:'More video games', seasonalGames:'More seasonal games', decks:'Bonus decks',
+    bestValue:'Better value than monthly', inPlan:'Included in Premium', free:'Free game',
     select:'Choose a plan', monthly:'Monthly', annual:'Yearly', active:'Premium is active',
     subscription:'Auto-renews unless cancelled. Manage or cancel anytime in your Apple Account.',
     restore:'Restore purchases', manage:'Manage subscription', back:'Back', skip:'Pass', next:'Next card',
@@ -18,7 +21,9 @@ const copy = {
     buy:(price:string,kind:Kind)=>`Subscribe for ${price} / ${kind==='annual'?'year':'month'}`
   },
   tr: {
-    heading:'Christmas Box Premium', lead:'Masaya bir oyun daha koy.', desc:'Arkadaşların ve ailenle tek telefonda özgün bonus desteleri oyna.',
+    heading:'Christmas Box Premium', lead:'Bu gece oyun bitmesin.', desc:'Tek telefonda 46 ek oyun ve iki bonus destenin kilidini aç.',
+    close:'Ücretsiz oyunlara dön', videoGames:'Ek videolu oyun', seasonalGames:'Ek sezonluk oyun', decks:'Bonus deste',
+    bestValue:'Aylıktan daha avantajlı', inPlan:'Premium’a dahil', free:'Ücretsiz oyun',
     select:'Bir plan seç', monthly:'Aylık', annual:'Yıllık', active:'Premium aktif',
     subscription:'İptal etmediğin sürece otomatik yenilenir. Apple Hesabından istediğin zaman yönetebilir veya iptal edebilirsin.',
     restore:'Satın alımları geri yükle', manage:'Aboneliği yönet', back:'Geri', skip:'Pas', next:'Sonraki kart',
@@ -36,6 +41,7 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
   const locale = lang === 'tr' ? 'tr' : 'en';
   const [active, setActive] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [annualBetterValue, setAnnualBetterValue] = useState(false);
   const [kind, setKind] = useState<Kind>('annual');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -60,9 +66,11 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
     const serial = ++catalogSequence.current;
     setLoading(true);
     setPlans([]);
+    setAnnualBetterValue(false);
     try {
       const response = await bridge.getProducts();
       if (serial === catalogSequence.current) {
+        setAnnualBetterValue(response.annualBetterValue === true);
         setPlans(['annual','monthly'].flatMap((name) => {
           const p = response.plans.find((plan) => plan.kind === name && Boolean(plan.displayPrice?.trim()));
           return p ? [p] : [];
@@ -139,13 +147,30 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
   const finished = !!chosenDeck && card >= chosenDeck[locale].cards.length;
 
   return <main className="cb-premium" dir="ltr" aria-label={c.heading}>
-    <div className="cb-premium-shell">
-      <button type="button" className="cb-premium-back" onClick={back}><ArrowLeft size={17}/>{c.back}</button>
+    <div className="cb-premium-shell" lang={locale}>
+      <div className="cb-premium-top">
+        <button type="button" className="cb-premium-back" onClick={back}>
+          {chosenDeck ? <ArrowLeft size={16} aria-hidden="true"/> : <X size={16} aria-hidden="true"/>}
+          {chosenDeck ? c.back : c.close}
+        </button>
+        <span className="cb-premium-seal"><Crown size={17} aria-hidden="true"/>Premium</span>
+      </div>
+      <div className="cb-premium-layout">
       <header className="cb-premium-hero">
-        <div className="cb-premium-mark" aria-hidden="true"><Sparkles size={20}/><Crown size={42}/><Sparkles size={16}/></div>
-        <p className="cb-premium-overline">{c.heading}</p>
-        <h1>{chosenDeck ? chosenDeck[locale].title : c.lead}</h1>
-        {!chosenDeck && <p>{c.desc}</p>}
+        {!chosenDeck && <div className="cb-premium-hero-art">
+          <div className="cb-premium-sample" style={{'--lean':'-11deg','--paper':'#81333d'} as CSSProperties}><SeasonArt kind="christmas-charades"/><span>{locale==='tr'?'Noel Sessiz Sinema':'Christmas Charades'}</span><b>{c.inPlan}</b></div>
+          <div className="cb-premium-sample" style={{'--lean':'-1deg','--paper':'#375940'} as CSSProperties}><img src="./assets/christmas-imposter-hero.webp" alt="" aria-hidden="true"/><span>{locale==='tr'?'Gizli Noel Sahtekârı':'Secret Santa Imposter'}</span><b>{c.free}</b></div>
+          <div className="cb-premium-sample" style={{'--lean':'11deg','--paper':'#546179'} as CSSProperties}><SeasonArt kind="heads-up"/><span>{locale==='tr'?'Alnımdaki Ne?':'Heads Up'}</span><b>{c.inPlan}</b></div>
+        </div>}
+        <div className="cb-premium-hero-copy">
+          <p className="cb-premium-overline">{c.heading}</p>
+          <h1>{chosenDeck ? chosenDeck[locale].title : c.lead}</h1>
+          {!chosenDeck && <><p>{c.desc}</p><div className="cb-premium-features">
+            <span className="cb-premium-chip"><strong>29</strong>{c.videoGames}</span>
+            <span className="cb-premium-chip"><strong>17</strong>{c.seasonalGames}</span>
+            <span className="cb-premium-chip"><strong>2</strong>{c.decks}</span>
+          </div></>}
+        </div>
       </header>
       {chosenDeck ? <section className="cb-premium-card cb-premium-play">
         {finished ? <>
@@ -160,7 +185,7 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
             <button type="button" className="cb-premium-cta" onClick={()=>setCard(card+1)}>{c.next}<ArrowRight size={18}/></button>
           </div>
         </>}
-      </section> : <>
+      </section> : <div className="cb-premium-content">
         {active ? <p className="cb-premium-active"><Check size={20} aria-hidden="true"/>{c.active}</p>
           : <section className="cb-premium-card" aria-label={c.select}>
             <h2>{c.select}</h2>
@@ -170,10 +195,11 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
                 <div className="cb-premium-plans" role="radiogroup" aria-label={c.select}>
                   {plans.map(plan=><label className="cb-premium-plan" key={plan.kind}>
                     <input type="radio" name="christmas-premium-plan" checked={selected?.kind===plan.kind} onChange={()=>setKind(plan.kind)} disabled={busy}/>
-                    <span>{c[plan.kind]}</span><strong>{plan.displayPrice}</strong>
+                    <span className="cb-premium-plan-title">{c[plan.kind]}
+                      {plan.kind==='annual' && plans.length===2 && annualBetterValue && <small className="cb-premium-value">{c.bestValue}</small>}
+                    </span><strong>{plan.displayPrice}</strong>
                   </label>)}
                 </div>
-                {selected && <button type="button" className="cb-premium-cta" onClick={()=>void run('buy')} disabled={busy}>{c.buy(selected.displayPrice,selected.kind)}<ArrowRight size={18}/></button>}
                 <p className="cb-premium-disclosure">{c.subscription}</p>
               </>}
           </section>}
@@ -192,7 +218,11 @@ export function PremiumView({ lang, onBack, bridge = premiumBridge }: { lang: st
           <a href="https://partybox.cloud/christmas-box/privacy/" target="_blank" rel="noopener noreferrer">{c.privacy}</a>
           <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener noreferrer">{c.terms}</a>
         </footer>
-      </>}
+      </div>}
+      </div>
+      {!chosenDeck && !active && !loading && selected && <div className="cb-premium-checkout">
+        <button type="button" className="cb-premium-cta" onClick={()=>void run('buy')} disabled={busy}>{c.buy(selected.displayPrice,selected.kind)}<ArrowRight size={16} aria-hidden="true"/></button>
+      </div>}
     </div>
   </main>;
 }

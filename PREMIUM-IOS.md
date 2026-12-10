@@ -1,6 +1,6 @@
 # Christmas Box Premium (iOS)
 
-All 32 original and 20 seasonal games in 1.0 (5) remain free. Two additional Premium decks contain 24 original, family-friendly prompts (English/Turkish). The two plans unlock identical content.
+The approved free tier on iOS contains exactly three video games (Symbol Guess / `logo-guess`, Flag Guess / `flag-guess`, Try Not to Laugh / `try-not-to-laugh`) and three seasonal games (Secret Santa Imposter, Christmas Trivia, Christmas Bingo). The remaining 29 video and 17 seasonal games require Premium in this version. Two Premium-only bonus decks contain 24 original, family-friendly prompts (English/Turkish). Both plans unlock the same content. Camera tools and free games remain usable without a purchase. The standalone browser preview does not sell subscriptions or restrict the game collection.
 
 ## Catalog and product integration
 
@@ -15,8 +15,11 @@ All 32 original and 20 seasonal games in 1.0 (5) remain free. Two additional Pre
 ## Validation before review
 
 1. Compile the app with supported Xcode and run the signed TestFlight build on a physical iPhone with Apple's Sandbox environment. Confirm the exact bundle/products, and both plan prices in the US and a secondary storefront (e.g. Türkiye). Test a missing product/store timeout; paid UI must not invent prices.
-2. With sandbox purchases, verify fresh monthly and yearly purchase in separate accounts, cancellation, Ask to Buy/pending, renewal, expiration, refund/revocation, and restore on a second device. Verify pass/fail of Premium access on relaunch/foreground/offline resume, including signed grace. Confirm the same subscription unlocks both packs and existing games never depend on payment.
+2. With sandbox purchases, verify fresh monthly and yearly purchase in separate accounts, cancellation, Ask to Buy/pending, renewal, expiration, refund/revocation, and restore on a second device. Verify pass/fail of Premium access on relaunch/foreground/offline resume, including signed grace. Confirm the same subscription opens all paid games and both bonus packs, only the six published free games bypass the paywall, and the free Midnight Party queue contains only eligible free games.
 3. Confirm privacy/terms applicability and support URL, and test Apple subscription settings + all privacy/terms links from device. Add real paywall screenshots to subscription review metadata.
 
 Web UI integration test (uses an injected bridge only in tests):
 `CHRISTMAS_DOM_MODULE=/absolute/path/to/happy-dom/lib/index.js node scripts/test-premium-dom.mjs`
+
+Native-routing mock, including offline free games, paid lock, restoration and revocation:
+`CHRISTMAS_DOM_MODULE=/absolute/path/to/happy-dom/lib/index.js node scripts/test-game-tiers-dom.mjs`

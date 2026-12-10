@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, Camera } from 'lucide-react';
+import { GamePremiumBadge } from './GamePremiumBadge';
+import { isFreeVideoGame } from '../lib/gameAccess';
 import { GAMES_CATALOG } from '../data/games';
 import { Translations } from '../i18n';
 import { computeCountdown, getNextNewYearTarget, getVerifiedNow, pad2 } from '../lib/clock';
@@ -18,6 +20,7 @@ interface HomeViewProps {
   onNavigate: (screen: AppScreen) => void;
   featuredShelf?: ReactNode;
   leadShelf?: ReactNode;
+  premiumTiers?: boolean;
 }
 
 const FEATURED_GAME_IDS: GameId[] = [
@@ -29,7 +32,7 @@ const FEATURED_GAME_IDS: GameId[] = [
   'poison-gift',
 ];
 
-export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, leadShelf }: HomeViewProps) {
+export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, leadShelf, premiumTiers = false }: HomeViewProps) {
   const [nowMs, setNowMs] = useState<number>(() => getVerifiedNow());
 
   useEffect(() => {
@@ -39,7 +42,10 @@ export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, le
 
   const { targetYear, targetTimestamp } = getNextNewYearTarget(nowMs);
   const cd = computeCountdown(targetTimestamp, nowMs);
-  const featuredGames = FEATURED_GAME_IDS.map((id) => ({
+  const featuredIds: GameId[] = premiumTiers
+    ? ['logo-guess','flag-guess','try-not-to-laugh','prediction-2027','word-bomb','poison-gift']
+    : FEATURED_GAME_IDS;
+  const featuredGames = featuredIds.map((id) => ({
     game: GAMES_CATALOG.find((g) => g.id === id)!,
     idx: GAMES_CATALOG.findIndex((g) => g.id === id),
   }));
@@ -333,6 +339,7 @@ export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, le
             return (
               <button
                 key={game.id}
+                data-video-game={game.id}
                 type="button"
                 onClick={() => onNavigate({ view: 'game-setup', gameId: game.id })}
                 className={`group relative overflow-hidden rounded-3xl ${theme.patternClass} ${textColor} p-4 sm:p-5 text-start min-h-[154px] flex flex-col justify-between card-tactile`}
@@ -341,6 +348,7 @@ export function HomeView({ t, lang, memoriesCount, onNavigate, featuredShelf, le
                   <h3 className="font-display text-[15px] sm:text-lg font-black uppercase leading-tight break-words [overflow-wrap:anywhere]">
                     {game.title[lang]}
                   </h3>
+                  {premiumTiers && !isFreeVideoGame(game.id) && <GamePremiumBadge/>}
                   <p className={`mt-1.5 text-xs ${subColor} line-clamp-2 font-medium`}>
                     {game.shortDesc[lang]}
                   </p>

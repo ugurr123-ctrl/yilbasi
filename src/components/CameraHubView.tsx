@@ -1,17 +1,19 @@
 import { GAMES_CATALOG } from '../data/games';
 import { Translations } from '../i18n';
-import { AppScreen } from '../types';
+import { AppScreen, type GameId } from '../types';
 import { FestiveMascot, SectionCornerIcon } from './FestiveArt';
 
 interface CameraHubViewProps {
   t: Translations;
   onNavigate: (screen: AppScreen) => void;
+  allowVideo?: (gameId: GameId) => boolean;
 }
 
-export function CameraHubView({ t, onNavigate }: CameraHubViewProps) {
+export function CameraHubView({ t, onNavigate, allowVideo }: CameraHubViewProps) {
+  const eligible = allowVideo ? GAMES_CATALOG.filter(game => allowVideo(game.id)) : GAMES_CATALOG;
   const launchRandomGame = () => {
-    const pick = GAMES_CATALOG[Math.floor(Math.random() * GAMES_CATALOG.length)];
-    onNavigate({ view: 'game-setup', gameId: pick.id });
+    const pick = eligible[Math.floor(Math.random() * eligible.length)];
+    if (pick) onNavigate({ view: 'game-setup', gameId: pick.id });
   };
 
   return (
@@ -132,7 +134,7 @@ export function CameraHubView({ t, onNavigate }: CameraHubViewProps) {
           </div>
           <div className="relative z-10 mt-4">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-[#141926] font-display font-black text-xs shadow-xs tabular-nums">
-              {GAMES_CATALOG.length}
+              {eligible.length}
             </span>
           </div>
           <div className="absolute -bottom-4 -end-3 text-white/18 group-hover:scale-110 transition-transform duration-200 pointer-events-none">

@@ -4,7 +4,7 @@ export interface Plan { kind: Kind; displayPrice: string }
 export interface PremiumStatus { active: boolean; configured: boolean }
 export interface PremiumBridge {
   getStatus(): Promise<PremiumStatus>;
-  getProducts(): Promise<{ plans: Plan[] }>;
+  getProducts(): Promise<{ plans: Plan[]; annualBetterValue?: boolean }>;
   purchase(options: { kind: Kind }): Promise<{ result: 'purchased' | 'cancelled' | 'pending'; active: boolean }>;
   restore(): Promise<{ active: boolean }>;
   manage(): Promise<{ active: boolean }>;
