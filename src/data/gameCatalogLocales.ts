@@ -35,18 +35,18 @@ export const GAME_CATALOG_TEXT: Record<GameId, Record<Language, GameTextEntry>> 
     zh: { title: '看词唱歌', shortDesc: '在倒计时结束前唱出一句包含画面词语的歌。' },
   },
   'logo-guess': {
-    tr: { title: 'Logo Tahmini', shortDesc: 'Minimalist marka amblemlerini süre dolmadan tahmin et.' },
-    en: { title: 'Logo Guess', shortDesc: 'Identify iconic geometric brand marks before the timer drops.' },
-    es: { title: 'Adivina el Logo', shortDesc: 'Identifica emblemas icónicos antes de que acabe el tiempo.' },
-    fr: { title: 'Devine le Logo', shortDesc: 'Reconnais les emblèmes célèbres avant la fin du chrono.' },
-    de: { title: 'Logo-Quiz', shortDesc: 'Erkenne bekannte Markensymbole, bevor die Zeit abläuft.' },
-    it: { title: 'Indovina il Logo', shortDesc: 'Riconosci i loghi iconici prima che scada il tempo.' },
-    pt: { title: 'Adivinhe o Logo', shortDesc: 'Identifique marcas icônicas antes do tempo acabar.' },
-    ru: { title: 'Угадай Логотип', shortDesc: 'Узнай известные бренды по символам до конца таймера.' },
-    ar: { title: 'تخمين الشعار', shortDesc: 'تعرّف على شعارات العلامات الشهيرة قبل انتهاء الوقت.' },
-    ja: { title: 'ロゴクイズ', shortDesc: 'ミニマルなブランドロゴを時間内に当てよう。' },
-    ko: { title: '로고 맞히기', shortDesc: '제한 시간 안에 유명 브랜드 로고를 맞혀보세요.' },
-    zh: { title: '猜品牌标志', shortDesc: '在倒计时结束前认出极简品牌标志。' },
+    tr: { title: 'Sembol Tahmini', shortDesc: 'Özgün çizimin neyi anlattığını süre dolmadan bul.' },
+    en: { title: 'Symbol Guess', shortDesc: 'Name the object in each original illustration before time runs out.' },
+    es: { title: 'Adivina el símbolo', shortDesc: 'Identifica el objeto del dibujo antes de que acabe el tiempo.' },
+    fr: { title: 'Devine le symbole', shortDesc: 'Identifie l’objet dessiné avant la fin du temps.' },
+    de: { title: 'Symbolrätsel', shortDesc: 'Errate den gezeichneten Gegenstand, bevor die Zeit abläuft.' },
+    it: { title: 'Indovina il simbolo', shortDesc: 'Riconosci l’oggetto disegnato prima che scada il tempo.' },
+    pt: { title: 'Adivinhe o símbolo', shortDesc: 'Identifique o objeto desenhado antes de o tempo acabar.' },
+    ru: { title: 'Угадай символ', shortDesc: 'Угадай предмет на рисунке, пока не вышло время.' },
+    ar: { title: 'خمن الرمز', shortDesc: 'تعرّف على الشيء المرسوم قبل انتهاء الوقت.' },
+    ja: { title: 'シンボルクイズ', shortDesc: '時間内にイラストが表すものを当てよう。' },
+    ko: { title: '상징 맞히기', shortDesc: '제한 시간 안에 그림이 나타내는 것을 맞혀보세요.' },
+    zh: { title: '猜图形', shortDesc: '在倒计时结束前猜出图中画的物品。' },
   },
   'emoji-guess': {
     tr: { title: 'Emoji Tahmini', shortDesc: 'Emojilerle anlatılan film, dizi, şarkı veya ülkeyi çöz.' },
@@ -504,7 +504,7 @@ export const GAME_CATEGORY_LABELS: Record<string, Record<Language, string>> = {
 export interface GameKickers {
   whichCountry: string;
   singWord: string;
-  guessBrand: string;
+  guessSymbol: string;
   inFiveSec: string;
   blindRanking: string;
   sayInkColor: string;
@@ -541,7 +541,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   tr: {
     whichCountry: 'Hangi ülke?',
     singWord: 'Bu kelimeyle şarkı söyle',
-    guessBrand: 'Hangi marka?',
+    guessSymbol: 'Bu sembol ne?',
     inFiveSec: '5 saniyede say',
     blindRanking: 'Kör Sıralama · 1–5 arası seç',
     sayInkColor: 'Yazının rengini söyle',
@@ -576,7 +576,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   en: {
     whichCountry: 'Which country?',
     singWord: 'Sing a song with this word',
-    guessBrand: 'Guess the brand',
+    guessSymbol: 'What’s this symbol?',
     inFiveSec: 'In 5 seconds',
     blindRanking: 'Blind Ranking · Pick 1–5',
     sayInkColor: 'Say the ink color',
@@ -611,7 +611,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   es: {
     whichCountry: '¿Qué país es?',
     singWord: 'Canta con esta palabra',
-    guessBrand: '¿Qué marca es?',
+    guessSymbol: '¿Qué símbolo es?',
     inFiveSec: 'En 5 segundos',
     blindRanking: 'Ranking a Ciegas · Elige 1–5',
     sayInkColor: 'Di el color del texto',
@@ -646,7 +646,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   fr: {
     whichCountry: 'Quel pays ?',
     singWord: 'Chante avec ce mot',
-    guessBrand: 'Quelle marque ?',
+    guessSymbol: 'Quel est ce symbole ?',
     inFiveSec: 'En 5 secondes',
     blindRanking: 'Classement · Choisis 1–5',
     sayInkColor: 'Dis la couleur du texte',
@@ -681,7 +681,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   de: {
     whichCountry: 'Welches Land?',
     singWord: 'Sing ein Lied mit diesem Wort',
-    guessBrand: 'Welche Marke?',
+    guessSymbol: 'Welches Symbol ist das?',
     inFiveSec: 'In 5 Sekunden',
     blindRanking: 'Blind-Ranking · Wähle 1–5',
     sayInkColor: 'Sag die Textfarbe',
@@ -716,7 +716,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   it: {
     whichCountry: 'Che paese è?',
     singWord: 'Canta con questa parola',
-    guessBrand: 'Che marca è?',
+    guessSymbol: 'Qual è il simbolo?',
     inFiveSec: 'In 5 secondi',
     blindRanking: 'Classifica · Scegli 1–5',
     sayInkColor: 'Di’ il colore del testo',
@@ -751,7 +751,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   pt: {
     whichCountry: 'Qual é o país?',
     singWord: 'Cante com esta palavra',
-    guessBrand: 'Qual é a marca?',
+    guessSymbol: 'Qual é o símbolo?',
     inFiveSec: 'Em 5 segundos',
     blindRanking: 'Ranking · Escolha de 1 a 5',
     sayInkColor: 'Diga a cor da letra',
@@ -786,7 +786,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   ru: {
     whichCountry: 'Какая страна?',
     singWord: 'Спой песню с этим словом',
-    guessBrand: 'Какой это бренд?',
+    guessSymbol: 'Что это за символ?',
     inFiveSec: 'За 5 секунд',
     blindRanking: 'Слепой рейтинг · Выбери 1–5',
     sayInkColor: 'Назови цвет текста',
@@ -821,7 +821,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   ar: {
     whichCountry: 'ما هذه الدولة؟',
     singWord: 'غنِّ أغنية بهذه الكلمة',
-    guessBrand: 'ما هذه العلامة؟',
+    guessSymbol: 'ما هذا الرمز؟',
     inFiveSec: 'خلال 5 ثوانٍ',
     blindRanking: 'الترتيب الأعمى · اختر 1–5',
     sayInkColor: 'قل لون الخط',
@@ -856,7 +856,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   ja: {
     whichCountry: 'どこの国？',
     singWord: 'この言葉で歌おう',
-    guessBrand: 'どのブランド？',
+    guessSymbol: 'このシンボルは何？',
     inFiveSec: '5秒以内に言おう',
     blindRanking: 'ブラインド順位 · 1〜5を選択',
     sayInkColor: '文字の色を言おう',
@@ -891,7 +891,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   ko: {
     whichCountry: '어느 나라일까요?',
     singWord: '이 단어로 노래 부르기',
-    guessBrand: '어느 브랜드일까요?',
+    guessSymbol: '어떤 상징일까요?',
     inFiveSec: '5초 안에 말하기',
     blindRanking: '블라인드 랭킹 · 1–5 선택',
     sayInkColor: '글자의 색깔을 말하세요',
@@ -926,7 +926,7 @@ export const GAME_KICKERS: Record<Language, GameKickers> = {
   zh: {
     whichCountry: '这是哪个国家？',
     singWord: '用这个词唱首歌',
-    guessBrand: '这是哪个品牌？',
+    guessSymbol: '这是什么图形？',
     inFiveSec: '5秒内说出',
     blindRanking: '盲排榜单 · 选第1–5名',
     sayInkColor: '说出文字的颜色',
@@ -1008,113 +1008,4 @@ export const SONG_LETTERS_I18N: Record<Language, string[]> = {
   ja: ['あ', 'い', 'う', 'か', 'き', 'く', 'こ', 'さ', 'し', 'す', 'せ', 'そ', 'た', 'ち', 'な', 'は', 'ひ', 'ま', 'み', 'ゆ', 'ら', 'わ'],
   ko: ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '하', '그', '내', '너', '달', '별', '밤', '사', '우', '이'],
   zh: ['爱', '我', '你', '夜', '星', '心', '风', '光', '梦', '海', '天', '月', '花', '雪', '春', '夏', '秋', '冬', '青', '晴'],
-};
-
-export const OLYMPICS_NAME_I18N: Record<Language, string> = {
-  tr: 'Olimpiyatlar', en: 'Olympics', es: 'Juegos Olímpicos', fr: 'Jeux Olympiques',
-  de: 'Olympia', it: 'Olimpiadi', pt: 'Olimpíadas', ru: 'Олимпиада',
-  ar: 'الأولمبياد', ja: 'オリンピック', ko: '올림픽', zh: '奥林匹克',
-};
-
-export const LOGO_HINTS_I18N: Record<string, Record<Language, string>> = {
-  olympics: {
-    tr: 'Beş kıtanın halkaları', en: 'Five interlocking rings', es: 'Cinco anillos entrelazados', fr: 'Cinq anneaux entrelacés',
-    de: 'Fünf verbundene Ringe', it: 'Cinque cerchi intrecciati', pt: 'Cinco anéis entrelaçados', ru: 'Пять переплетённых колец',
-    ar: 'خمس حلقات متداخلة', ja: '五つの輪', ko: '다섯 개의 오륜', zh: '五环标志',
-  },
-  youtube: {
-    tr: 'Video platformu', en: 'Video platform', es: 'Plataforma de vídeo', fr: 'Plateforme vidéo',
-    de: 'Videoplattform', it: 'Piattaforma video', pt: 'Plataforma de vídeo', ru: 'Видеоплатформа',
-    ar: 'منصة فيديو', ja: '動画プラットフォーム', ko: '동영상 플랫폼', zh: '视频平台',
-  },
-  target: {
-    tr: 'Perakende markası', en: 'Retail chain', es: 'Cadena minorista', fr: 'Grande enseigne',
-    de: 'Handelskette', it: 'Catena retail', pt: 'Rede de varejo', ru: 'Торговая сеть',
-    ar: 'متجر تجزئة شهير', ja: '大手小売ブランド', ko: '유명 유통 브랜드', zh: '知名零售品牌',
-  },
-  mastercard: {
-    tr: 'Ödeme ağı', en: 'Payment network', es: 'Red de pagos', fr: 'Réseau de paiement',
-    de: 'Zahlungsnetzwerk', it: 'Circuito di pagamento', pt: 'Rede de pagamentos', ru: 'Платёжная система',
-    ar: 'شبكة دفع عالمية', ja: '決済ネットワーク', ko: '결제 네트워크', zh: '支付网络',
-  },
-  spotify: {
-    tr: 'Müzik akışı', en: 'Music streaming', es: 'Música en streaming', fr: 'Streaming musical',
-    de: 'Musik-Streaming', it: 'Musica in streaming', pt: 'Streaming de música', ru: 'Музыкальный стриминг',
-    ar: 'بث الموسيقى', ja: '音楽ストリーミング', ko: '음악 스트리밍', zh: '音乐流媒体',
-  },
-  audi: {
-    tr: 'Alman otomobil', en: 'German automaker', es: 'Automotriz alemana', fr: 'Constructeur allemand',
-    de: 'Deutscher Autobauer', it: 'Casa auto tedesca', pt: 'Montadora alemã', ru: 'Немецкий автобренд',
-    ar: 'سيارات ألمانية', ja: 'ドイツ自動車メーカー', ko: '독일 자동차 브랜드', zh: '德国汽车品牌',
-  },
-  mercedes: {
-    tr: 'Üç köşeli yıldız', en: 'Three-pointed star', es: 'Estrella de tres puntas', fr: 'Étoile à trois branches',
-    de: 'Dreizackiger Stern', it: 'Stella a tre punte', pt: 'Estrela de três pontas', ru: 'Трёхлучевая звезда',
-    ar: 'نجمة ثلاثية', ja: 'スリーポインテッドスター', ko: '삼각별 엠블럼', zh: '三叉星标志',
-  },
-  adidas: {
-    tr: 'Üç şeritli spor markası', en: 'Three-stripe sportswear', es: 'Marca de tres franjas', fr: 'Marque aux trois bandes',
-    de: 'Drei-Streifen-Sportmarke', it: 'Sport a tre strisce', pt: 'Esporte das três listras', ru: 'Три полоски',
-    ar: 'ماركة الخطوط الثلاثة', ja: '3本ラインのスポーツブランド', ko: '삼선 스포츠 브랜드', zh: '三条纹运动品牌',
-  },
-  nike: {
-    tr: 'Spor giyim', en: 'Athletic brand', es: 'Ropa deportiva', fr: 'Équipementier sportif',
-    de: 'Sportmarke', it: 'Brand sportivo', pt: 'Marca esportiva', ru: 'Спортивный бренд',
-    ar: 'ملابس رياضية', ja: 'スポーツブランド', ko: '스포츠웨어 브랜드', zh: '运动品牌',
-  },
-  mitsubishi: {
-    tr: 'Üç elmas', en: 'Three diamonds', es: 'Tres diamantes', fr: 'Trois diamants',
-    de: 'Drei Diamanten', it: 'Tre diamanti', pt: 'Três diamantes', ru: 'Три ромба',
-    ar: 'ثلاث ماسات', ja: 'スリーダイヤ', ko: '세 개의 다이아몬드', zh: '三枚菱形',
-  },
-  windows: {
-    tr: 'Dört kareli teknoloji devi', en: 'Four-square tech giant', es: 'Gigante tech de 4 cuadros', fr: 'Géant tech aux 4 carrés',
-    de: 'Tech-Riese mit 4 Quadraten', it: 'Colosso tech a 4 quadrati', pt: 'Gigante tech de 4 quadrados', ru: 'ИТ-гигант с 4 квадратами',
-    ar: 'عملاق تقني بأربعة مربعات', ja: '4色スクエアのIT企業', ko: '4색 사각형 IT 기업', zh: '四色方块科技巨头',
-  },
-  bmw: {
-    tr: 'Mavi beyaz çeyrek daireler', en: 'Blue and white quadrants', es: 'Cuadrantes azul y blanco', fr: 'Quartiers bleu et blanc',
-    de: 'Blau-weiße Viertelkreise', it: 'Quadranti blu e bianchi', pt: 'Quadrantes azul e branco', ru: 'Сине-белый пропеллер',
-    ar: 'أرباع زرقاء وبيضاء', ja: '青と白のエンブレム', ko: '파랑·하양 원형 엠블럼', zh: '蓝白四象限车标',
-  },
-  netflix: {
-    tr: 'Kırmızı N şeridi', en: 'Red ribbon letter', es: 'Cinta roja en forma de N', fr: 'Ruban rouge en N',
-    de: 'Rotes N-Band', it: 'Nastro rosso a N', pt: 'Fita vermelha em N', ru: 'Красная лента N',
-    ar: 'شريط أحمر بشكل N', ja: '赤いNのリボン', ko: '빨간 N 리본', zh: '红色N字丝带',
-  },
-  chanel: {
-    tr: 'İç içe iki C', en: 'Interlocking C monogram', es: 'Doble C entrelazada', fr: 'Double C entrelacé',
-    de: 'Ineinandergreifendes C', it: 'Doppia C intrecciata', pt: 'Duplo C entrelaçado', ru: 'Переплетённые буквы C',
-    ar: 'حرفا C متداخلان', ja: '重なる2つのC', ko: '겹쳐진 두 개의 C', zh: '双C经典标志',
-  },
-  instagram: {
-    tr: 'Kare kamera simgesi', en: 'Rounded camera glyph', es: 'Icono de cámara cuadrada', fr: 'Icône caméra carrée',
-    de: 'Abgerundetes Kamerasymbol', it: 'Icona fotocamera', pt: 'Ícone de câmera', ru: 'Значок камеры',
-    ar: 'أيقونة كاميرا مربعة', ja: 'カメラ型アイコン', ko: '둥근 카메라 아이콘', zh: '圆角相机图标',
-  },
-  mcdonalds: {
-    tr: 'Altın kemerler', en: 'Golden arches', es: 'Arcos dorados', fr: 'Arches dorées',
-    de: 'Goldene Bögen', it: 'Archi dorati', pt: 'Arcos dourados', ru: 'Золотые арки',
-    ar: 'الأقواس الذهبية', ja: 'ゴールデンアーチ', ko: '황금빛 아치', zh: '金色拱门',
-  },
-  airbnb: {
-    tr: 'Konaklama platformu', en: 'Travel & stays', es: 'Alojamiento y viajes', fr: 'Voyages et séjours',
-    de: 'Reisen & Unterkünfte', it: 'Viaggi e soggiorni', pt: 'Viagens e hospedagem', ru: 'Аренда жилья',
-    ar: 'منصة سفر وإقامة', ja: '民泊・宿泊サービス', ko: '여행·숙박 플랫폼', zh: '旅行民宿平台',
-  },
-  rolex: {
-    tr: 'Beş uçlu altın taç', en: 'Five-pointed gold crown', es: 'Corona dorada de cinco puntas', fr: 'Couronne d’or à cinq pointes',
-    de: 'Fünfzackige Goldkrone', it: 'Corona d’oro a cinque punte', pt: 'Coroa dourada de cinco pontas', ru: 'Золотая корона',
-    ar: 'تاج ذهبي خماسي', ja: '5つ先の王冠', ko: '황금 왕관 엠블럼', zh: '五尖金色皇冠',
-  },
-  playstation: {
-    tr: 'Dört oyun tuşu simgesi', en: 'Four controller symbols', es: 'Cuatro símbolos de mando', fr: 'Quatre boutons de manette',
-    de: 'Vier Controller-Symbole', it: 'Quattro simboli del controller', pt: 'Quatro símbolos de controle', ru: 'Четыре символа геймпада',
-    ar: 'أربعة رموز لوحدة التحكم', ja: '4つのコントローラー記号', ko: '4가지 컨트롤러 기호', zh: '四个手柄按键符号',
-  },
-  shell: {
-    tr: 'Deniz kabuğu amblemi', en: 'Scallop shell emblem', es: 'Emblema de concha', fr: 'Emblème coquillage',
-    de: 'Muschel-Emblem', it: 'Emblema a conchiglia', pt: 'Emblema de concha', ru: 'Эмблема ракушки',
-    ar: 'شعار الصدفة', ja: '貝殻エンブレム', ko: '조개껍데기 엠블럼', zh: '贝壳标志',
-  },
 };

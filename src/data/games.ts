@@ -1046,7 +1046,7 @@ export function buildGameDeck(gameId: GameId, config: GameSessionConfig, lang: L
       const source = pool.length >= count ? pool : LOGO_PUZZLES;
       return shuffleUnique(source, count).map((item) => ({
         id: `logo-${item.id}`,
-        kicker: k.guessBrand,
+        kicker: k.guessSymbol,
         headline: '',
         subline: getLogoHint(item, lang),
         answer: getLogoAnswer(item, lang),
