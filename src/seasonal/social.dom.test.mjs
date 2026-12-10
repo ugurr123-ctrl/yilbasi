@@ -1,11 +1,11 @@
-// Optional real-event checks: set CHRISTMAS_SOCIAL_JSDOM to the installed jsdom entry point.
-// CHRISTMAS_SOCIAL_JSDOM=/path/to/node_modules/jsdom/lib/api.js node --import tsx --test src/seasonal/social.dom.test.mjs
+// CHRISTMAS_SOCIAL_JSDOM=/path/to/jsdom/lib/api.js node --import tsx --test src/seasonal/social.dom.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SocialGames } from './social';
+import { headsInstructions } from './heads-words';
 
 const domPath = process.env.CHRISTMAS_SOCIAL_JSDOM;
 const localeFixtures = {
@@ -13,7 +13,7 @@ const localeFixtures = {
   tr: ['Yardımcı: 30 saniyeyi başlat', 'Bilindi', 'Kartı atla', 'Telefonu sıradaki oyuncuya ver', 'Skorları göster'],
 };
 
-test('Heads Up keeps clues secret until Start, advances only through controls, and scores after time', {
+test('Heads Up reveals one word in a landscape portal and invisible controls preserve skips, scores and time', {
   skip: !domPath && 'Set CHRISTMAS_SOCIAL_JSDOM to an installed jsdom API file',
 }, async () => {
   const { JSDOM } = await import(pathToFileURL(domPath).href);
@@ -22,14 +22,11 @@ test('Heads Up keeps clues secret until Start, advances only through controls, a
   const old = Object.entries(env).map(([key, value]) => [key, Object.getOwnPropertyDescriptor(globalThis, key), value]);
   const originalNow = Date.now;
   let now = 1e14;
-  let scrolls = 0;
   Date.now = () => now;
-  win.matchMedia = query => ({ matches: query.includes('landscape') });
-  win.HTMLElement.prototype.scrollIntoView = () => scrolls++;
   for (const [key,,value] of old) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
   const rootEl = win.document.querySelector('#root');
   const button = label => {
-    const control = [...rootEl.querySelectorAll('button')].find(x => x.textContent.trim() === label);
+    const control = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === label || x.getAttribute('aria-label') === label);
     assert.ok(control, 'Missing button ' + label);
     act(() => control.click());
   };
@@ -37,37 +34,41 @@ test('Heads Up keeps clues secret until Start, advances only through controls, a
     now += seconds * 1000;
     act(() => document.dispatchEvent(new window.Event('visibilitychange')));
   };
+  const overlay = () => document.querySelector('.season-heads-overlay');
+  const word = () => document.querySelector('.season-heads-word')?.textContent;
   try {
     for (const [lang, [start, guessed, skip, next, scores]] of Object.entries(localeFixtures)) {
       const root = createRoot(rootEl);
       const finishes = [];
-      const turn = () => rootEl.querySelector('.season-word-clue');
-      const timer = () => rootEl.querySelector('[role=timer]');
-      const before = scrolls;
       try {
         act(() => root.render(React.createElement(SocialGames, {
           id: 'heads-up', players: ['Ada', 'Deniz'], seed: 91, lang, onFinish: result => finishes.push(result),
         })));
-        assert.equal(turn(), null);
+        assert.equal(overlay(), null);
+        assert.ok(rootEl.textContent.includes(headsInstructions(lang)));
         button(start);
-        assert.equal(scrolls, before + 1);
-        assert.match(timer().textContent, /30/u);
-        assert.equal(timer().dataset.urgent, 'false');
-        assert.ok(turn().textContent.length);
-        assert.match(turn().dataset.scale, /^(regular|big|long)$/u);
-        const first = turn().textContent;
+        assert.equal(document.activeElement, overlay());
+        assert.equal(overlay().textContent, word());
+        assert.match(word(), /^\S+$/u);
+        assert.equal(overlay().querySelectorAll('button').length, 2);
+        assert.equal(overlay().querySelector('.season-heads-skip').getAttribute('aria-label'), skip);
+        assert.equal(overlay().querySelector('.season-heads-correct').getAttribute('aria-label'), guessed);
+        assert.equal(overlay().querySelector('[role=timer]'), null);
+        const first = word();
         button(guessed);
-        assert.notEqual(turn().textContent, first);
+        assert.notEqual(word(), first);
+        const second = word();
         button(skip);
-        assert.equal(scrolls, before + 1);
-        expire(25);
-        assert.equal(timer().dataset.urgent, 'true');
-        expire(5);
-        assert.equal(turn(), null);
-        assert.equal(timer(), null);
+        assert.notEqual(word(), second);
+        assert.notEqual(word(), first);
+        expire(29);
+        assert.ok(overlay());
+        expire(1);
+        assert.equal(overlay(), null);
+        assert.equal(document.body.style.overflow, '');
         button(next);
-        assert.equal(turn(), null);
         button(start);
+        assert.ok(![first,second].includes(word()), 'Cards do not reset between turns');
         expire(30);
         button(scores);
         assert.deepEqual(finishes, [[1, 0]]);

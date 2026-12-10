@@ -325,3 +325,76 @@
   .season-word-heads .season-word-face {min-block-size:clamp(6.5rem,36svh,10.5rem)}
   .season-word-heads .season-social-clock {min-block-size:2.4rem;font-size:clamp(1.3rem,6svh,1.85rem)}
 }
+
+/* Heads Up's active turn is a word-only landscape board. Its two empty native
+   buttons keep the entire card tappable without exposing controls visually. */
+.season-heads-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #112c24;
+  overscroll-behavior: none;
+  outline: none;
+}
+.season-heads-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: max(2%, env(safe-area-inset-top)) max(2%, env(safe-area-inset-bottom));
+  padding-inline: max(6%, env(safe-area-inset-left)) max(6%, env(safe-area-inset-right));
+  container-type: size;
+  background:
+    radial-gradient(ellipse at 24% 0, #285044, transparent 65%),
+    radial-gradient(ellipse at 85% 94%, #0c2119, transparent 64%),
+    #112c24;
+}
+.season-heads-word {
+  max-inline-size: 100%;
+  margin: 0;
+  color: #fff6df;
+  font-family: var(--font-display, system-ui);
+  font-weight: 900;
+  text-align: center;
+  font-size: min(15cqi, 52cqb, 16rem);
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.season-heads-word[data-scale="regular"] { font-size: min(11.5cqi, 43cqb, 12rem); }
+.season-heads-word[data-scale="long"] { font-size: min(8.25cqi, 35cqb, 9rem); }
+.season-heads-hit {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 50%;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.season-heads-hit:focus { outline: none; }
+.season-heads-hit:focus-visible { outline: 3px solid #efce8c; outline-offset: -5px; }
+.season-heads-skip { inset-inline-start: 0; }
+.season-heads-correct { inset-inline-end: 0; }
+@media (orientation: portrait) {
+  .season-heads-board {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 100vh;
+    inline-size: 100dvh;
+    block-size: 100vw;
+    block-size: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+    padding-block: 2%;
+    padding-inline: max(6%, env(safe-area-inset-top)) max(6%, env(safe-area-inset-bottom));
+  }
+}

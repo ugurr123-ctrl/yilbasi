@@ -67,3 +67,22 @@ test('word stage sizes compact, long compound, and wide-script clues separately'
   assert.equal(socialClueScale('초콜릿을만드는크리스마스다람쥐'), 'long');
   assert.equal(socialClueScale('سنجاب يعد الشوكولاتة الساخنة'), 'regular');
 });
+
+test('Heads Up decks have 32 unique one-word clues in each language, interleaved by theme', async () => {
+  const { headsLanguageCodes, headsInstructions, makeHeadsDeck } = await import('./heads-words');
+  const en = makeHeadsDeck('en', 91, socialShuffle);
+  assert.equal(en.length, 32);
+  assert.equal(new Set(en.map(row => row.id)).size, 32);
+  for (let offset=0; offset<en.length; offset+=4) {
+    assert.equal(new Set(en.slice(offset,offset+4).map(entry=>entry.group)).size,4);
+  }
+  assert.notDeepEqual(en, makeHeadsDeck('en', 92, socialShuffle));
+  for (const lang of headsLanguageCodes) {
+    const deck = makeHeadsDeck(lang, 91, socialShuffle);
+    assert.deepEqual(deck.map(entry => entry.id), en.map(entry => entry.id));
+    assert.ok(deck.every(entry=>/^\S+$/u.test(entry.word)), lang);
+    assert.equal(new Set(deck.map(entry=>entry.word)).size, 32, lang);
+    assert.ok(headsInstructions(lang).length>20, lang);
+  }
+  assert.equal(new Set(headsLanguageCodes.map(headsInstructions)).size, 12);
+});

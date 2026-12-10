@@ -1,7 +1,9 @@
 import { seasonSeconds, seasonText } from './l10n';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Clock3, Gift, LockKeyhole, Snowflake, Sparkles, X } from 'lucide-react';
 import type { GamePanelProps } from './types';
+import { createPortal } from 'react-dom';
+import { headsInstructions, headsPoolSize, makeHeadsDeck } from './heads-words';
 
 type Copy = readonly [string, string];
 const L = (p: Copy, lang: string) => seasonText(lang,p[0],p[1]);
@@ -138,29 +140,10 @@ export const taboo: readonly [Copy, Copy, Copy, Copy][] = [
   [['Reindeer','Ren geyiği'],['Antlers','Boynuz'],['Sleigh','Kızak'],['Santa','Noel Baba']],
 ];
 
-const heads: readonly Copy[] = [
-  ['A penguin slipping','Kayan penguen'], ['A snowman dancing','Dans eden kardan adam'],
-  ['A reindeer stuck in a bow','Kurdeleye dolanmış ren geyiği'], ['A runaway gingerbread person','Kaçan kurabiye adam'],
-  ['A squirrel stealing a decoration','Süs çalan sincap'], ['An elf on roller skates','Patenli Noel elfi'],
-  ['A robot unwrapping a gift','Hediye açan robot'], ['An astronaut in a snowball fight','Kartopu oynayan astronot'],
-  ['A dog wearing boots','Bot giymiş köpek'], ['A cat under the Christmas tree','Yılbaşı ağacı altındaki kedi'],
-  ['Hanging fairy lights','Işık zinciri asmak'], ['Burning the toast','Tostu yakmak'],
-  ['Building a blanket fort','Battaniyeden kale yapmak'], ['Carrying a giant snowball','Dev bir kartopu taşımak'],
-  ['A frozen door handle','Donmuş kapı kolu'], ['Lacing ice skates','Buz pateni bağlamak'],
-  ['Stretching out a scarf','Atkıyı uzatmak'], ['A mountain of presents','Hediye dağı'],
-  ['A jacket stuck in a zipper','Fermuara takılmış mont'], ['A bell with no sound','Ses çıkarmayan çan'],
-  ['A tiny Christmas tree','Minicik yılbaşı ağacı'], ['Catching snow on your tongue','Dilinde kar tanesi yakalamak'],
-  ['A crooked snow angel','Yamuk kar meleği'], ['A popping balloon','Patlayan balon'],
-  ['A paper crown','Kâğıt taç'], ['A sleeping bear','Uyuyan ayı'], ['A midnight parade','Gece yarısı geçit töreni'],
-  ['The last cookie','Son kurabiye'], ['A box with nothing in it','İçi boş kutu'],
-  ['A squirrel making hot chocolate','Sıcak çikolata yapan sincap'], ['A DJ wearing mittens','Eldivenli DJ'],
-  ['A toy train going in circles','Daireler çizen oyuncak tren'],
-];
-
 export const socialPoolSizes = {
   'would-you-rather': choices.length, 'most-likely-to': likely.length,
   'never-have-i-ever': never.length, 'truth-or-dare-party': truth.length + dare.length,
-  'five-second-challenge': five.length, 'christmas-taboo': taboo.length, 'heads-up': heads.length,
+  'five-second-challenge': five.length, 'christmas-taboo': taboo.length, 'heads-up': headsPoolSize,
 };
 
 export function socialShuffle<T>(deck: readonly T[], seed: number): T[] {
@@ -357,10 +340,9 @@ function FiveSeconds({ players, lang, seed, onFinish }: GamePanelProps) {
   </div>;
 }
 
-function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelProps) {
+function TimedTaboo({ players, lang, seed, onFinish, teamMode }: GamePanelProps) {
   const t = (en: string, tur: string) => L([en, tur], lang);
-  const isTaboo = id === 'christmas-taboo';
-  const [deck] = useState(() => socialShuffle<readonly Copy[]>(isTaboo ? taboo : heads.map(h => [h]), seed));
+  const [deck] = useState(() => socialShuffle(taboo, seed));
   const [turn, setTurn] = useState(0);
   const [card, setCard] = useState(0);
   const [used, setUsed] = useState(0);
@@ -382,14 +364,12 @@ function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelPr
     setScores(previous => socialScore(previous, holder, delta));
     setCard(old => old + 1); setUsed(old => old + 1);
   };
-  return <div className={`season-panel season-social season-word ${isTaboo ? 'season-word-taboo' : 'season-word-heads'}${live ? ' season-word-live' : ''}`}>
+  return <div className={`season-panel season-social season-word season-word-taboo${live ? ' season-word-live' : ''}`}>
     <SocialTurn tag={`${t('Turn','Sıra')} ${turn + 1}/${players.length}`} name={players[holder]} />
     {!clock.running && <div className="season-social-ready">
-      {isTaboo ? <Gift size={34} aria-hidden="true" /> : <Sparkles size={34} aria-hidden="true" />}
-      <p>{isTaboo
-        ? teamMode ? t('Only the active team guesses. The other team taps the result and checks banned words.', 'Yalnızca sıradaki takım tahmin eder. Diğer takım sonucu işaretler ve yasak kelimeleri denetler.') : t('Pass the phone to the clue-giver. Give verbal clues without the listed words; a correct guess earns a point and a slip costs a point.','Telefonu anlatıcıya verin. Yasaklı kelimeleri kullanmadan ipucu verin; doğru tahmin puan kazandırır, yasaklı kelime puan götürür.')
-        : t('Let someone else start and hold the screen away from the guesser. The group gives clues and a helper taps the result. No tilting required.','Telefonu başka biri başlatsın ve ekranı tahminciye göstermesin. Grup ipucu versin, bir yardımcı sonucu işaretlesin. Telefonu eğmek gerekmez.')}</p>
-      <Action main onClick={() => clock.start(isTaboo ? 45 : 30)}>{isTaboo ? t('Start 45 seconds','45 saniyeyi başlat') : t('Helper: start 30 seconds','Yardımcı: 30 saniyeyi başlat')}</Action>
+      <Gift size={34} aria-hidden="true" />
+      <p>{teamMode ? t('Only the active team guesses. The other team taps the result and checks banned words.', 'Yalnızca sıradaki takım tahmin eder. Diğer takım sonucu işaretler ve yasak kelimeleri denetler.') : t('Pass the phone to the clue-giver. Give verbal clues without the listed words; a correct guess earns a point and a slip costs a point.','Telefonu anlatıcıya verin. Yasaklı kelimeleri kullanmadan ipucu verin; doğru tahmin puan kazandırır, yasaklı kelime puan götürür.')}</p>
+      <Action main onClick={() => clock.start(45)}>{t('Start 45 seconds','45 saniyeyi başlat')}</Action>
     </div>}
     {live && <div className="season-word-stage" ref={stage}>
       <div className="season-word-controls">
@@ -400,15 +380,15 @@ function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelPr
       <div className="season-word-face">
         <div className="season-word-face-inner">
           <h3 key={card} className="season-word-clue" data-scale={socialClueScale(L(row[0], lang))} dir="auto">{L(row[0], lang)}</h3>
-          {isTaboo && <section className="season-word-banned">
+          <section className="season-word-banned">
             <p>{t('Do not say','Söyleme')}</p>
             <ul>{row.slice(1).map(word => <li key={word[0]}>{L(word, lang)}</li>)}</ul>
-          </section>}
+          </section>
         </div>
       </div>
       <div className="season-word-actions">
         <button type="button" className="season-primary" onClick={() => apply(1)}><Check size={23} aria-hidden="true" />{t('Guessed','Bilindi')}</button>
-        {isTaboo && <button type="button" className="season-secondary season-word-penalty" onClick={() => apply(-1)}><X size={20} aria-hidden="true" />{t('Forbidden word −1','Yasak kelime −1')}</button>}
+        <button type="button" className="season-secondary season-word-penalty" onClick={() => apply(-1)}><X size={20} aria-hidden="true" />{t('Forbidden word −1','Yasak kelime −1')}</button>
         <button type="button" className="season-secondary" onClick={() => apply(0)}><ChevronRight size={22} aria-hidden="true" />{t('Skip card','Kartı atla')}</button>
       </div>
     </div>}
@@ -422,6 +402,84 @@ function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelPr
   </div>;
 }
 
+function HeadsUp({ players, lang, seed, onFinish }: GamePanelProps) {
+  const t = (en: string, tur: string) => seasonText(lang, en, tur);
+  const deck = useMemo(() => makeHeadsDeck(lang, seed, socialShuffle), [lang, seed]);
+  const [turn, setTurn] = useState(0);
+  const [cardsSeen, setCardsSeen] = useState(0);
+  const [seenThisTurn, setSeenThisTurn] = useState(0);
+  const [scores, setScores] = useState(() => players.map(() => 0));
+  const tapCount = useRef(0);
+  const finished = useRef(false);
+  const clock = useClock();
+  const viewport = useRef<HTMLDivElement>(null);
+  const left = useRef<HTMLButtonElement>(null);
+  const right = useRef<HTMLButtonElement>(null);
+  const done = clock.running && (!clock.remaining || seenThisTurn >= deck.length);
+  const live = clock.running && !done;
+  const card = deck[cardsSeen % deck.length];
+
+  useEffect(() => {
+    if (!live) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    viewport.current?.focus({ preventScroll: true });
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [live]);
+
+  const mark = (point: boolean) => {
+    if (!clock.active() || tapCount.current >= deck.length) return;
+    tapCount.current++;
+    setSeenThisTurn(tapCount.current);
+    setCardsSeen(old => old + 1);
+    if (point) setScores(old => socialScore(old, turn, 1));
+  };
+
+  if (live) return createPortal(
+    <div className="season-heads-overlay" role="dialog" aria-modal="true"
+      aria-label={t('Heads Up','Alnımdaki Ne?')} tabIndex={-1} ref={viewport} lang={lang}
+      onKeyDown={event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          if (!event.repeat) mark(event.key === 'ArrowRight');
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          const current = document.activeElement;
+          if (current === left.current) right.current?.focus();
+          else if (current === right.current) left.current?.focus();
+          else (event.shiftKey ? right : left).current?.focus();
+        }
+      }}>
+      <div className="season-heads-board" dir="ltr">
+        <p className="season-heads-word" data-scale={socialClueScale(card.word)} dir="auto" aria-live="polite" aria-atomic="true">{card.word}</p>
+        <button type="button" className="season-heads-hit season-heads-skip" ref={left}
+          aria-label={t('Skip card','Kartı atla')} onClick={() => mark(false)} />
+        <button type="button" className="season-heads-hit season-heads-correct" ref={right}
+          aria-label={t('Guessed','Bilindi')} onClick={() => mark(true)} />
+      </div>
+    </div>,
+    document.body,
+  );
+
+  return <div className="season-panel season-social season-word season-word-heads">
+    <SocialTurn tag={`${t('Turn','Sıra')} ${turn + 1}/${players.length}`} name={players[turn]} />
+    {!clock.running ? <div className="season-social-ready">
+      <Sparkles size={34} aria-hidden="true" />
+      <p>{headsInstructions(lang)}</p>
+      <Action main onClick={() => clock.start(30)}>{t('Helper: start 30 seconds','Yardımcı: 30 saniyeyi başlat')}</Action>
+    </div> : <>
+      <div className="season-social-feature season-social-result"><Sparkles size={28} aria-hidden="true" /><span>{t('Turn score','Tur puanı')}</span><strong>{scores[turn]}</strong></div>
+      <Action main onClick={() => {
+        if (turn + 1 === players.length) {
+          if (!finished.current) { finished.current = true; onFinish(scores); }
+          return;
+        }
+        setTurn(old => old + 1); setSeenThisTurn(0); tapCount.current = 0; clock.reset();
+      }}>{turn + 1 === players.length ? t('See scores','Skorları göster') : t('Pass to next player','Telefonu sıradaki oyuncuya ver')}</Action>
+    </>}
+  </div>;
+}
+
 export function SocialGames(props: GamePanelProps) {
   switch (props.id) {
     case 'would-you-rather':
@@ -429,8 +487,8 @@ export function SocialGames(props: GamePanelProps) {
     case 'never-have-i-ever': return <VoteGame key={props.id} {...props} />;
     case 'truth-or-dare-party': return <TruthOrDare key={props.id} {...props} />;
     case 'five-second-challenge': return <FiveSeconds key={props.id} {...props} />;
-    case 'christmas-taboo':
-    case 'heads-up': return <TimedGuess key={props.id} {...props} />;
+    case 'christmas-taboo': return <TimedTaboo key={props.id} {...props} />;
+    case 'heads-up': return <HeadsUp key={props.id} {...props} />;
     default: return null;
   }
 }
