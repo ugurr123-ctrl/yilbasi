@@ -44,7 +44,7 @@ workflows:
         script: |
           set -euo pipefail
           : "${IOS_BUNDLE_ID:?Set IOS_BUNDLE_ID in the yilbasi_ios group}"
-          : "${IOS_BUILD_NUMBER:?Set IOS_BUILD_NUMBER in the yilbasi_ios group}"
+          export IOS_BUILD_NUMBER="${PROJECT_BUILD_NUMBER:?Codemagic project build number is required}"
           python3 scripts/set-ios-release.py
           npm ci
           npm run ios:sync
