@@ -8,7 +8,7 @@ import './season.css';
 const theme:Record<Category,string>={video:'pine',christmas:'red','new-year':'midnight',family:'cream',friends:'red',quick:'cream',team:'pine'};
 type Props={lang:string;count:number;onCategory:(key:Category)=>void;onParty:()=>void};
 function CategoryTile({id,lang,onClick,count}:{id:Category;lang:string;onClick:()=>void;count:number}){
-  return <button type="button" className={'season-tile tone-'+theme[id]} onClick={onClick}>
+  return <button type="button" data-category={id} className={'season-tile tone-'+theme[id]} onClick={onClick}>
     <SeasonArt kind={id}/><span><strong>{categoryName(id,lang)}</strong><small>{seasonText(lang, "{0} games", "{0} oyun", count)}</small></span>
     <ArrowRight size={16} className="season-arrow"/>
   </button>;
@@ -57,7 +57,7 @@ export function SeasonalHub({lang,count,category,onCategory,onParty,onPick,onBac
    {(!category&&!q)?<><div className="season-category-grid">
      {CATEGORIES.filter(x=>x[0]!=='video').map(([id])=><CategoryTile key={id} id={id} lang={lang} count={gamesFor(id).length} onClick={()=>onCategory(id)}/>)}
    </div><PartyFeature lang={lang} onClick={onParty}/></>:games.length?<div className="season-category-grid">
-    {games.map(game=><button type="button" key={game[0]} className={'season-tile season-game tone-'+(game[1]==='christmas'?'red':game[1]==='year'?'pine':'cream')} onClick={()=>onPick(game,category==='team')}>
+    {games.map(game=><button type="button" key={game[0]} data-game={game[0]} className={'season-tile season-game tone-'+(game[1]==='christmas'?'red':game[1]==='year'?'midnight':'pine')} onClick={()=>onPick(game,category==='team')}>
       <SeasonArt kind={game[0]}/><span><strong>{titleFor(game,lang)}</strong><small>{seasonText(lang, "{0}+ players", "{0}+ oyuncu", game[4])}</small></span><p>{ruleFor(game,lang)}</p><ArrowRight size={16} className="season-arrow"/>
     </button>)}
    </div>:<p className="season-card">{seasonText(lang, "No matching games.", "Eşleşen oyun yok.")}</p>}

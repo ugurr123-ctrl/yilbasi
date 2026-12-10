@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SocialGames, socialPoolSizes, socialScore, socialSeconds, socialShuffle, socialTally } from './social';
+import { SocialGames, socialClueScale, socialPoolSizes, socialScore, socialSeconds, socialShuffle, socialTally } from './social';
 
 test('social game pools are substantial and deterministic shuffle keeps every item uniquely', () => {
   assert.deepEqual(Object.values(socialPoolSizes), [16,16,16,24,16,24,32]);
@@ -55,4 +55,15 @@ test('all seven social panels render in EN and TR with expected interaction and 
     assert.doesNotMatch(htmlEn, /role="timer"|class="season-choice"/);
     assert.ok(htmlEn.includes('Deniz'));
   }
+});
+
+
+test('word stage sizes compact, long compound, and wide-script clues separately', () => {
+  assert.equal(socialClueScale('Snowman'), 'big');
+  assert.equal(socialClueScale('A sleeping bear in snow'), 'regular');
+  assert.equal(socialClueScale('Überraschungsgeschenkverpackung'), 'long');
+  assert.equal(socialClueScale('雪だるまと贈り物'), 'regular');
+  assert.equal(socialClueScale('雪だるまが踊っている'), 'long');
+  assert.equal(socialClueScale('초콜릿을만드는크리스마스다람쥐'), 'long');
+  assert.equal(socialClueScale('سنجاب يعد الشوكولاتة الساخنة'), 'regular');
 });

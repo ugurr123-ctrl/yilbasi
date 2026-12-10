@@ -54,9 +54,9 @@ export function GameSetupView({ t, lang, gameId, onBack, onLaunch }: GameSetupVi
   const showPlayerRoster = config.mode === 'multi' || !game.supportsSolo;
 
   return (
-    <div className="min-h-screen bg-[#F8F5EE] text-[#141926] flex flex-col animate-view-enter">
+    <div className="season-camera-setup min-h-screen bg-[#F8F5EE] text-[#141926] flex flex-col animate-view-enter">
       {/* Full-Bleed Patterned Christmas Header Banner */}
-      <header className={`relative overflow-hidden ${theme.patternClass} ${bannerText} banner-header-depth`}>
+      <header className={`relative overflow-hidden ${theme.patternClass} ${bannerText} banner-header-depth season-camera-banner`}>
         <div className="max-w-2xl mx-auto px-5 sm:px-8 pt-safe pb-8">
           {/* Top navigation row */}
           <div className="flex items-center justify-between pt-2">
@@ -331,7 +331,7 @@ export function GameSetupView({ t, lang, gameId, onBack, onLaunch }: GameSetupVi
       </main>
 
       {/* Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 px-5 pt-5 pb-5 pb-safe bg-gradient-to-t from-[#F8F5EE] via-[#F8F5EE]/95 to-transparent">
+      <div className="fixed bottom-0 left-0 right-0 z-20 px-5 pt-5 pb-5 pb-safe season-camera-dock bg-gradient-to-t from-[#F8F5EE] via-[#F8F5EE]/95 to-transparent">
         <div className="max-w-2xl mx-auto space-y-2">
           <button
             type="button"

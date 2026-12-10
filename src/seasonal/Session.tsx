@@ -66,9 +66,9 @@ export function SeasonalSession({game,lang,team=false,onClose}:Props){
  const scores=launch?.players.map((_,i)=>Object.values(results).reduce((total,entry)=>total+entry[i],0))??[];
  const leaders=scores.length?Math.max(...scores):0;
 
- return <main className="season-session">
+ return <main className="season-session" data-family={current?.[1]??game?.[1]??'party'} data-game={current?.[0]??game?.[0]??'party'} data-stage={launch&&started&&!done&&!(round in results)&&!isParty?'playing':'overview'}>
   <div className="season-session-top">
-    <button type="button" className="season-secondary" onClick={()=>launch&&!done&&!(!isParty&&round in results)?setConfirmExit(true):onClose()}><ArrowLeft size={17}/>{seasonText(lang, "Back", "Geri")}</button>
+    <button type="button" className="season-secondary" onClick={()=>launch&&!done&&!(!isParty&&round in results)?setConfirmExit(true):onClose()}><ArrowLeft size={17} className="season-direction"/>{seasonText(lang, "Back", "Geri")}</button>
     {launch?.deadline!=null&&<span className="season-clock"><Clock3 size={16}/>{timeText(secondsLeft(launch.deadline,now))}</span>}
   </div>
   <div className="season-session-head">

@@ -1,0 +1,327 @@
+/* The seasonal word and conversation games share a pine-and-brass stage,
+   but their controls and card proportions match how they are actually played. */
+.season-social {
+  --social-pine-900: #142c25;
+  --social-pine-800: #1e4134;
+  --social-cream: #fff6df;
+  --social-gold: #efce8c;
+  --social-red: #8d243c;
+  gap: .9rem;
+}
+.season-social-turn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .4rem .65rem;
+  color: #624c2a;
+}
+.season-social-turn svg {
+  flex: none;
+  color: var(--social-red);
+}
+.season-social-step {
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .05em;
+  color: #624c2a;
+}
+.season-social-player {
+  margin-inline-start: auto;
+  padding: .3rem .68rem;
+  border-radius: 999px;
+  border: 1px solid #d9c8a2;
+  background: #fff8e8;
+  color: var(--social-pine-900);
+  font-weight: 800;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.season-social-feature,
+.season-social-ready,
+.season-word-face {
+  color: var(--social-cream);
+  border: 1px solid #5b5d3c;
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(ellipse at 0 0, #48765470, transparent 58%),
+    radial-gradient(ellipse at 100% 100%, #092018af, transparent 63%),
+    var(--social-pine-900);
+  box-shadow: 0 .8rem 2rem #17332621, inset 0 0 0 .28rem #fff3ce0b;
+}
+.season-social-feature {
+  display: grid;
+  justify-items: start;
+  gap: .8rem;
+  padding: clamp(1.05rem, 5vw, 2rem);
+}
+.season-social .season-social-feature h3 {
+  color: var(--social-cream);
+  font-family: var(--font-display, system-ui);
+  font-size: clamp(1.3rem, 5.3vw, 2.35rem);
+  font-weight: 850;
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.season-social-feature > svg,
+.season-social-ready > svg {
+  color: var(--social-gold);
+}
+.season-social-ready {
+  display: grid;
+  justify-items: start;
+  gap: .85rem;
+  padding: clamp(1.1rem, 5vw, 2rem);
+}
+.season-social-ready > p {
+  max-inline-size: 46ch;
+  color: #fff3df;
+  line-height: 1.6;
+}
+.season-social-ready > .season-primary {
+  color: #251e12;
+  background: var(--social-gold);
+  border-color: var(--social-gold);
+  min-block-size: 3rem;
+}
+.season-social-ready > .season-primary:hover {
+  background: #ffe1a1;
+}
+.season-session .season-social .season-social-handoff,
+.season-session .season-social .season-social-ballots {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  margin-block-start: 0;
+  min-inline-size: 0;
+}
+.season-social .season-social-handoff svg { color: var(--social-red); }
+.season-social .season-social-handoff p,
+.season-social .season-social-choices .season-choice { overflow-wrap: anywhere; }
+.season-social-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: stretch;
+}
+.season-social-choices .season-choice {
+  justify-content: space-between;
+  text-align: start;
+  min-block-size: 3.25rem;
+}
+.season-social-choices .season-choice svg { flex: none; }
+.season-social-ballots > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+  border-block-end: 1px solid #e8d8b9;
+  padding-block: .35rem;
+}
+.season-social-ballots > li > strong {
+  color: var(--social-red);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2rem;
+}
+.season-social-result {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.season-social-result strong {
+  color: var(--social-gold);
+  font-size: 2.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.season-social > .season-primary,
+.season-social > .season-secondary {
+  min-block-size: 3rem;
+}
+.season-social-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-block-size: 2.75rem;
+  padding: .25rem .7rem;
+  background: var(--social-gold);
+  border: 1px solid #fff0c472;
+  border-radius: .9rem;
+  color: #272013;
+  font-family: var(--font-display, system-ui);
+  font-size: clamp(1.35rem, 5.8vw, 2.1rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.season-social-clock[data-urgent="true"] {
+  background: var(--social-red);
+  border-color: #f0a4a7;
+  color: #fff8ed;
+}
+.season-word-stage {
+  display: grid;
+  gap: .6rem;
+  min-inline-size: 0;
+  scroll-margin-block: .5rem;
+}
+.season-word-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: .45rem .7rem;
+  background: var(--social-pine-900);
+  color: var(--social-gold);
+  border-radius: 1rem;
+}
+.season-word-flake { margin-inline-start: .3rem; }
+.season-word-counter {
+  justify-self: end;
+  font-size: .8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.season-word-face {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: clamp(13rem, 44svh, 25rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  container-type: inline-size;
+  text-align: center;
+}
+.season-word-face::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: .55rem;
+  border: 1px solid #efce8c58;
+  border-radius: 1rem;
+  pointer-events: none;
+}
+.season-word-face-inner { inline-size: 100%; min-inline-size: 0; }
+.season-social h3.season-word-clue {
+  margin: 0;
+  color: var(--social-cream);
+  font-family: var(--font-display, system-ui);
+  font-weight: 900;
+  font-size: clamp(2.15rem, 11vw, 5.4rem);
+  font-size: clamp(2.15rem, 15cqi, 5.4rem);
+  line-height: 1.09;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  animation: season-social-card-in .22s ease-out both;
+}
+.season-social h3.season-word-clue[data-scale="regular"] { font-size: clamp(2rem, 11cqi, 4.4rem); }
+.season-social h3.season-word-clue[data-scale="long"] { font-size: clamp(1.65rem, 8.6cqi, 3.7rem); }
+.season-word-taboo .season-word-face { min-block-size: 13rem; }
+.season-word-taboo h3.season-word-clue {
+  font-size: clamp(2rem, 10.5cqi, 4.25rem);
+}
+.season-word-banned {
+  margin-block-start: clamp(.85rem, 3vw, 1.3rem);
+  padding-block-start: .65rem;
+  border-block-start: 1px solid #efce8c66;
+}
+.season-word-banned p {
+  margin-block-end: .5rem;
+  color: var(--social-gold);
+  font-weight: 850;
+}
+.season-word-banned ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+}
+.season-word-banned li {
+  padding: .32rem .58rem;
+  border: 1px solid #a98368;
+  border-radius: .6rem;
+  background: #402a2d;
+  color: #ffeddd;
+  font-weight: 750;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.season-word-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.1rem), 1fr));
+  align-items: stretch;
+  gap: .45rem;
+}
+.season-word-actions button {
+  min-inline-size: 0;
+  min-block-size: 3.55rem;
+  padding-inline: .5rem;
+  border-radius: .95rem;
+  overflow-wrap: anywhere;
+}
+.season-word-actions button svg { flex: none; }
+.season-word-actions .season-primary {
+  background: var(--social-pine-800);
+  border-color: var(--social-pine-800);
+  color: #fff7e5;
+}
+.season-word-actions .season-primary:hover { background: #275743; }
+.season-word-actions .season-word-penalty {
+  color: var(--social-red);
+  border-color: #bb8190;
+}
+:dir(rtl) .season-word-actions button:last-child svg,
+:dir(rtl) .season-social-choices .season-choice svg { transform: scaleX(-1); }
+@keyframes season-social-card-in {
+  from { opacity: .45; transform: translateY(.25rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .season-word-live { gap: .35rem; }
+  .season-word-stage { gap: .35rem; }
+  .season-word-controls { padding-block: .25rem; }
+  .season-word-face {
+    min-block-size: clamp(8.2rem, 44svh, 10.5rem);
+    padding-block: .85rem;
+  }
+  .season-word-taboo .season-word-face { min-block-size: 8rem; }
+  .season-social h3.season-word-clue { font-size: clamp(2.15rem, 12svh, 4.35rem); }
+  .season-social h3.season-word-clue[data-scale="regular"] { font-size: clamp(2rem, 10.5svh, 3.7rem); }
+  .season-social h3.season-word-clue[data-scale="long"] { font-size: clamp(1.65rem, 8.5svh, 3.1rem); }
+  .season-word-banned { margin-block-start: .3rem; padding-block-start: .35rem; }
+  .season-word-banned p { margin-block-end: .25rem; }
+  .season-word-banned li { padding-block: .15rem; }
+  .season-word-actions button { min-block-size: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-social h3.season-word-clue { animation: none; }
+}
+
+.season-word-heads .season-word-actions .season-primary {
+  color: #172c22;
+  background: #f2d797;
+  border-color: #f7e1ac;
+}
+.season-word-heads .season-word-actions .season-primary:hover { background: #ffe9b3; }
+@media (orientation: portrait) {
+  .season-word-heads .season-word-face { min-block-size: clamp(14rem, 50svh, 29rem); }
+  .season-word-heads h3.season-word-clue[data-scale="regular"] { font-size: clamp(2.1rem, 13cqi, 4.75rem); }
+  .season-word-heads h3.season-word-clue[data-scale="long"] { font-size: clamp(1.8rem, 10.5cqi, 3.9rem); }
+}
+
+/* In the short landscape handoff, keep both helper buttons inside the first viewport. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .season-session[data-game="heads-up"]:has(.season-word-live) {
+    padding-block:max(.35rem,env(safe-area-inset-top)) max(.45rem,env(safe-area-inset-bottom));
+  }
+  .season-session[data-game="heads-up"]:has(.season-word-live) .season-session-head {
+    position:absolute;inline-size:1px;block-size:1px;overflow:hidden;
+    clip-path:inset(50%);margin:0;
+  }
+  .season-session[data-game="heads-up"]:has(.season-word-live) .season-play {margin-block-start:.15rem}
+  .season-word-heads .season-word-face {min-block-size:clamp(6.5rem,36svh,10.5rem)}
+  .season-word-heads .season-social-clock {min-block-size:2.4rem;font-size:clamp(1.3rem,6svh,1.85rem)}
+}

@@ -1,5 +1,6 @@
 import { seasonSeconds, seasonText } from './l10n';
 import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronRight, Clock3, Gift, LockKeyhole, Snowflake, Sparkles, X } from 'lucide-react';
 import type { GamePanelProps } from './types';
 
 type Copy = readonly [string, string];
@@ -213,6 +214,33 @@ function Action({ children, onClick, main, disabled }: {
   return <button type="button" className={main ? 'season-primary' : 'season-secondary'} onClick={onClick} disabled={disabled}>{children}</button>;
 }
 
+/** Use the localized clue's length, including wider CJK glyphs, to keep it legible at party distance. */
+export function socialClueScale(clue: string): 'big' | 'regular' | 'long' {
+  const measured = (label: string) => Array.from(label).reduce(
+    (width, symbol) => width + (/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u.test(symbol) ? 1.7 : 1),
+    0,
+  );
+  const lengths = clue.trim().split(/\s+/u).map(measured);
+  const longest = Math.max(0, ...lengths);
+  if (measured(clue) > 33 || longest > 16) return 'long';
+  if (measured(clue) > 15 || longest > 11) return 'regular';
+  return 'big';
+}
+
+function SocialTurn({ tag, name }: { tag: string; name?: string }) {
+  return <header className="season-social-turn">
+    <Snowflake size={19} aria-hidden="true" />
+    <span className="season-social-step">{tag}</span>
+    {name && <span className="season-social-player" dir="auto">{name}</span>}
+  </header>;
+}
+
+function SocialClock({ value, lang }: { value: number; lang: string }) {
+  return <div role="timer" className="season-social-clock" data-urgent={value < 6}>
+    <Clock3 size={20} aria-hidden="true" />{seasonSeconds(lang, value)}
+  </div>;
+}
+
 function VoteGame({ id, players, lang, seed, onFinish }: GamePanelProps) {
   const t = (en: string, tur: string) => L([en, tur], lang);
   const [order] = useState(() => socialShuffle(Array.from({length: 16}, (_, i) => i), seed));
@@ -232,24 +260,25 @@ function VoteGame({ id, players, lang, seed, onFinish }: GamePanelProps) {
     setPrivateView(false);
     setVotes(previous => [...previous, selection]);
   };
-  return <div className="season-panel">
-    <p className="season-muted">{t('Round','Tur')} {round + 1}/{totalRounds}</p>
-    <h3>{prompt}</h3>
-    {!complete && !privateView && <div className="season-card">
+  return <div className="season-panel season-social season-social-vote">
+    <SocialTurn tag={`${t('Round','Tur')} ${round + 1}/${totalRounds}`} />
+    <div className="season-social-feature"><h3>{prompt}</h3></div>
+    {!complete && !privateView && <div className="season-card season-social-handoff">
+      <LockKeyhole size={20} aria-hidden="true" />
       <p>{t('Pass the phone to','Telefonu ver:')} <strong>{players[votes.length]}</strong></p>
       <p>{t('The game only reveals group totals, not individual votes.','Oyun kişi bazında oyları değil, yalnızca grubun toplamını gösterir.')}</p>
       <Action main onClick={() => setPrivateView(true)}>{t('Show my choices','Seçeneklerimi göster')}</Action>
     </div>}
     {!complete && privateView && <>
-      <div className="season-actions">{options.map((option, optionIndex) =>
-        <button type="button" className="season-choice" key={optionIndex} onClick={() => vote(optionIndex)}>{option}</button>
+      <div className="season-actions season-social-choices">{options.map((option, optionIndex) =>
+        <button type="button" className="season-choice" key={optionIndex} onClick={() => vote(optionIndex)}><span dir="auto">{option}</span><ChevronRight size={18} aria-hidden="true" /></button>
       )}</div>
       <Action onClick={() => vote(null)}>{t('Pass privately','Gizlice pas geç')}</Action>
     </>}
     {complete && !revealed && <Action main onClick={() => setRevealed(true)}>{t('Reveal group result','Grup sonucunu aç')}</Action>}
     {revealed && <>
-      <ol className="season-card">
-        {socialTally(votes, options.length).map((n, i) => <li key={i}>{options[i]}: <strong>{n}</strong></li>)}
+      <ol className="season-card season-social-ballots">
+        {socialTally(votes, options.length).map((n, i) => <li key={i}><span dir="auto">{options[i]}</span><strong>{n}</strong></li>)}
       </ol>
       {votes.every(v => v === null) && <p>{t('Everyone passed this round.','Bu turu herkes pas geçti.')}</p>}
       <Action main onClick={() => {
@@ -277,15 +306,14 @@ function TruthOrDare({ players, lang, seed, onFinish }: GamePanelProps) {
     if (turn + 1 === total) return onFinish(players.map(() => 0));
     setTurn(turn + 1); setSelection(null); setCard(null);
   };
-  return <div className="season-panel">
-    <p className="season-muted">{t('Turn','Sıra')} {turn + 1}/{total}</p>
-    <h3>{players[turn % players.length]}</h3>
-    <p>{t('Always optional. No answers are recorded.','Her kart isteğe bağlıdır. Cevaplar kaydedilmez.')}</p>
+  return <div className="season-panel season-social season-social-truth">
+    <SocialTurn tag={`${t('Turn','Sıra')} ${turn + 1}/${total}`} name={players[turn % players.length]} />
+    <p className="season-muted">{t('Always optional. No answers are recorded.','Her kart isteğe bağlıdır. Cevaplar kaydedilmez.')}</p>
     {selection === null ? <div className="season-actions">
       <Action main onClick={() => choose(0)}>{t('Truth','Doğruluk')}</Action>
       <Action main onClick={() => choose(1)}>{t('Dare','Cesaret')}</Action>
     </div> : <>
-      <p className="season-card">{card && L(card, lang)}</p>
+      <div className="season-social-feature"><Sparkles size={24} aria-hidden="true" /><h3>{card && L(card, lang)}</h3></div>
       <div className="season-actions">
         <Action main onClick={advance}>{t('Done','Tamamladım')}</Action>
         <Action onClick={() => choose(selection === 0 ? 1 : 0)}>{selection === 0 ? t('Switch to dare','Cesarete geç') : t('Switch to truth','Doğruluğa geç')}</Action>
@@ -311,12 +339,10 @@ function FiveSeconds({ players, lang, seed, onFinish }: GamePanelProps) {
     if (turn + 1 === total) return onFinish(next);
     setScores(next); clock.reset(); setTurn(turn + 1);
   };
-  return <div className="season-panel">
-    <p className="season-muted">{t('Turn','Sıra')} {turn + 1}/{total}</p>
-    <h3>{players[active]}</h3>
+  return <div className="season-panel season-social season-social-five">
+    <SocialTurn tag={`${t('Turn','Sıra')} ${turn + 1}/${total}`} name={players[active]} />
     {clock.running ? <>
-      <p className="season-card">{L(deck[turn % deck.length], lang)}</p>
-      <p role="timer">{seasonSeconds(lang,clock.remaining)}</p>
+      <div className="season-social-feature"><SocialClock value={clock.remaining} lang={lang}/><h3>{L(deck[turn % deck.length], lang)}</h3></div>
       {!clock.remaining && <>
         <p>{t('Group: did all three distinct answers arrive before time ran out?','Grup karar versin: Üç farklı cevap süre dolmadan söylendi mi?')}</p>
         <div className="season-actions">
@@ -343,34 +369,51 @@ function TimedGuess({ id, players, lang, seed, onFinish, teamMode }: GamePanelPr
   const holder = turn % players.length;
   const row = deck[card % deck.length];
   const done = clock.running && (!clock.remaining || used >= deck.length);
+  const live = clock.running && !done;
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Bring just the play surface into view on short landscape screens, not on every clue change.
+    if (live && window.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches) {
+      stage.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [live]);
   const apply = (delta: number) => {
     if (!clock.active() || used >= deck.length) return;
     setScores(previous => socialScore(previous, holder, delta));
     setCard(old => old + 1); setUsed(old => old + 1);
   };
-  return <div className="season-panel">
-    <p className="season-muted">{t('Turn','Sıra')} {turn + 1}/{players.length}</p>
-    <h3>{players[holder]}</h3>
-    {!clock.running && <>
+  return <div className={`season-panel season-social season-word ${isTaboo ? 'season-word-taboo' : 'season-word-heads'}${live ? ' season-word-live' : ''}`}>
+    <SocialTurn tag={`${t('Turn','Sıra')} ${turn + 1}/${players.length}`} name={players[holder]} />
+    {!clock.running && <div className="season-social-ready">
+      {isTaboo ? <Gift size={34} aria-hidden="true" /> : <Sparkles size={34} aria-hidden="true" />}
       <p>{isTaboo
         ? teamMode ? t('Only the active team guesses. The other team taps the result and checks banned words.', 'Yalnızca sıradaki takım tahmin eder. Diğer takım sonucu işaretler ve yasak kelimeleri denetler.') : t('Pass the phone to the clue-giver. Give verbal clues without the listed words; a correct guess earns a point and a slip costs a point.','Telefonu anlatıcıya verin. Yasaklı kelimeleri kullanmadan ipucu verin; doğru tahmin puan kazandırır, yasaklı kelime puan götürür.')
         : t('Let someone else start and hold the screen away from the guesser. The group gives clues and a helper taps the result. No tilting required.','Telefonu başka biri başlatsın ve ekranı tahminciye göstermesin. Grup ipucu versin, bir yardımcı sonucu işaretlesin. Telefonu eğmek gerekmez.')}</p>
       <Action main onClick={() => clock.start(isTaboo ? 45 : 30)}>{isTaboo ? t('Start 45 seconds','45 saniyeyi başlat') : t('Helper: start 30 seconds','Yardımcı: 30 saniyeyi başlat')}</Action>
-    </>}
-    {clock.running && !done && <>
-      <p role="timer">{seasonSeconds(lang,clock.remaining)}</p>
-      <div className="season-card">
-        <h4>{L(row[0], lang)}</h4>
-        {isTaboo && <><p>{t('Do not say','Söyleme')}</p><ul>{row.slice(1).map(word => <li key={word[0]}>{L(word, lang)}</li>)}</ul></>}
+    </div>}
+    {live && <div className="season-word-stage" ref={stage}>
+      <div className="season-word-controls">
+        <Snowflake size={20} aria-hidden="true" className="season-word-flake" />
+        <SocialClock value={clock.remaining} lang={lang} />
+        <span className="season-word-counter" dir="ltr">{Math.min(used + 1, deck.length)}/{deck.length}</span>
       </div>
-      <div className="season-actions">
-        <Action main onClick={() => apply(1)}>{t('Guessed','Bilindi')}</Action>
-        {isTaboo && <Action onClick={() => apply(-1)}>{t('Forbidden word −1','Yasak kelime −1')}</Action>}
-        <Action onClick={() => apply(0)}>{t('Skip card','Kartı atla')}</Action>
+      <div className="season-word-face">
+        <div className="season-word-face-inner">
+          <h3 key={card} className="season-word-clue" data-scale={socialClueScale(L(row[0], lang))} dir="auto">{L(row[0], lang)}</h3>
+          {isTaboo && <section className="season-word-banned">
+            <p>{t('Do not say','Söyleme')}</p>
+            <ul>{row.slice(1).map(word => <li key={word[0]}>{L(word, lang)}</li>)}</ul>
+          </section>}
+        </div>
       </div>
-    </>}
+      <div className="season-word-actions">
+        <button type="button" className="season-primary" onClick={() => apply(1)}><Check size={23} aria-hidden="true" />{t('Guessed','Bilindi')}</button>
+        {isTaboo && <button type="button" className="season-secondary season-word-penalty" onClick={() => apply(-1)}><X size={20} aria-hidden="true" />{t('Forbidden word −1','Yasak kelime −1')}</button>}
+        <button type="button" className="season-secondary" onClick={() => apply(0)}><ChevronRight size={22} aria-hidden="true" />{t('Skip card','Kartı atla')}</button>
+      </div>
+    </div>}
     {done && <>
-      <p>{t('Turn score','Tur puanı')}: <strong>{scores[holder]}</strong></p>
+      <div className="season-social-feature season-social-result"><Sparkles size={28} aria-hidden="true" /><span>{t('Turn score','Tur puanı')}</span><strong>{scores[holder]}</strong></div>
       <Action main onClick={() => {
         if (turn + 1 === players.length) return onFinish(scores);
         setTurn(turn + 1); setUsed(0); clock.reset();

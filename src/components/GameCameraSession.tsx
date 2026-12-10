@@ -1305,30 +1305,46 @@ export function GameCameraSession({
                   'rgba(245,223,166,0.92)'
                 );
 
-                const len = card.headline.length;
-                const fontSize = len <= 12 ? 92 : len <= 22 ? 72 : 56;
+                // Keep the word dominant, wrapping at natural spaces where possible.
+                // Set a measured floor for long localized compounds without changing the recorded frame.
+                const face = '"Rubik", "Plus Jakarta Sans", "Noto Sans Arabic", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", sans-serif';
+                const maxWidth = CANVAS_W * 0.88;
+                const label = card.headline.trim();
+                const tokens = label.split(/\s+/u);
+                const middle = Math.round(tokens.length / 2);
+                let fontSize = 154;
+                ctx.save();
+                for (; fontSize > 92; fontSize -= 4) {
+                  ctx.font = `900 ${fontSize}px ${face}`;
+                  const width = (s: string) => ctx.measureText(s).width;
+                  if (width(label) <= maxWidth ||
+                      (middle > 0 && middle < tokens.length && Math.max(width(tokens.slice(0,middle).join(' ')),width(tokens.slice(middle).join(' '))) <= maxWidth)) break;
+                }
+                ctx.restore();
+                const wordStart = CANVAS_H * 0.21;
                 const bottomY = drawCleanOverlayText(
                   ctx,
-                  card.headline,
+                  label,
                   CANVAS_W / 2,
-                  CANVAS_H * 0.215,
-                  CANVAS_W * 0.88,
-                  Math.round(fontSize * 1.18),
-                  `800 ${fontSize}px "Rubik", "Plus Jakarta Sans", sans-serif`,
-                  '#FFFFFF'
+                  wordStart,
+                  maxWidth,
+                  Math.round(fontSize * 1.12),
+                  `900 ${fontSize}px ${face}`,
+                  '#FFF5E1'
                 );
 
                 const remain = Math.max(0, Math.ceil(config.secondsPerQuestion - elapsedSec));
+                const clockY = Math.max(CANVAS_H * 0.36, bottomY + 28);
                 if (remain > 0) {
                   drawCleanOverlayText(
                     ctx,
                     String(remain),
                     CANVAS_W / 2,
-                    bottomY + 30,
+                    clockY,
                     200,
-                    50,
-                    '600 42px "JetBrains Mono", monospace',
-                    'rgba(245,223,166,0.88)'
+                    64,
+                    '800 58px "JetBrains Mono", monospace',
+                    '#F5DFA6'
                   );
                 }
 
@@ -1338,7 +1354,7 @@ export function GameCameraSession({
                     ctx,
                     isOk ? t.gameplay.correctPlusOne : t.gameplay.passArrow,
                     CANVAS_W / 2,
-                    bottomY + 94,
+                    clockY + 80,
                     CANVAS_W * 0.7,
                     52,
                     '800 44px "Rubik", "Plus Jakarta Sans", sans-serif',

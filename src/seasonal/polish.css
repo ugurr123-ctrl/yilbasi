@@ -1,0 +1,76 @@
+/* Christmas Box game art direction: warm foil on velvet, with distinct palettes per table. */
+.season-session {
+  --foil:#fae1a8; --gold-line:#f2ce8370; --stage:#173629; --stage-end:#081711;
+  --stage-halo:#a77a3530; --season-cream:#fff3d8; --season-gold:var(--foil);
+  width:100%; max-width:none; min-height:100vh; min-height:100dvh; margin:0;
+  padding-block:max(.9rem,env(safe-area-inset-top)) max(1.4rem,calc(env(safe-area-inset-bottom) + .7rem));
+  padding-inline:max(1rem,calc((100% - 44rem) / 2));
+  color:#fff3d8; background:
+    radial-gradient(ellipse at 50% -6%,var(--stage-halo),transparent 48%),
+    repeating-linear-gradient(121deg,#ffffff02 0 1px,transparent 1px 4px),
+    linear-gradient(151deg,var(--stage),var(--stage-end) 74%);
+  isolation:isolate;
+}
+.season-session[data-family=year],.season-session[data-game=party] {--stage:#272741;--stage-end:#101521;--stage-halo:#d2a9782b}
+.season-session[data-family=social] {--stage:#3c222c;--stage-end:#171016;--stage-halo:#ae69433d}
+.season-session[data-game=heads-up] {--stage:#153e31;--stage-end:#061b14}
+.season-session-top {gap:.55rem;min-height:44px}
+.season-session-top > button,.season-session .season-clock {
+  color:var(--foil);background:#101a17aa;border:1px solid var(--gold-line);
+  border-radius:999px;padding:.63rem .92rem;
+}
+.season-session-top > button:hover {background:#29382f}
+.season-session-head {gap:.48rem;margin:clamp(1.35rem,4.8vh,3.1rem) 0 1.25rem}
+.season-session-head .season-art {width:clamp(3.5rem,18vw,6rem);height:auto;aspect-ratio:1;color:var(--foil);filter:drop-shadow(0 .5rem 1rem #050d0c80)}
+.season-session-head .season-kicker {color:#ebcb94}
+.season-session-head h1 {font-family:Georgia,var(--font-display);font-weight:700;font-size:clamp(1.95rem,7.8vw,3.35rem);letter-spacing:-.036em}
+[dir=rtl] .season-session-head h1,.season-session:lang(ja) .season-session-head h1,.season-session:lang(ko) .season-session-head h1,.season-session:lang(zh) .season-session-head h1 {letter-spacing:normal}
+[dir=rtl] .season-direction {transform:scaleX(-1)}
+.season-session-head > p:not(.season-kicker) {color:#f7e8ce;line-height:1.52;max-width:33rem}
+.season-session[data-stage=playing] .season-session-head {margin:1rem 0 .75rem;gap:.18rem}
+.season-session[data-stage=playing] .season-session-head .season-kicker,.season-session[data-stage=playing] .season-session-head .season-art {display:none}
+.season-session[data-stage=playing] .season-session-head h1 {font-size:clamp(1.25rem,5.2vw,2.25rem)}
+.season-session[data-stage=playing] .season-play {margin-top:.5rem}
+.season-play > .season-section-title > span {color:var(--foil)}
+.season-session > .season-card,.season-session > form.season-card,.season-session .season-overlay>.season-card {
+  border:1px solid #e0c992;border-radius:1.3rem;
+  box-shadow:0 18px 44px -26px #000c;background:linear-gradient(150deg,#fff9e9,#efe2c7);
+}
+.season-session > form.season-card {display:grid;gap:1rem}
+.season-session > form .season-primary,.season-session > section.season-card > .season-primary,.season-session > .season-panel > .season-primary {
+  min-height:3.3rem;width:100%;color:#211708;border-color:#f6dfa4;
+  background:linear-gradient(166deg,#fff0b9,#dbaf5f);box-shadow:inset 0 0 0 2px #69472060,0 6px 15px -10px #4d2c07;
+}
+.season-session > form .season-primary:hover,.season-session > section.season-card > .season-primary:hover,.season-session > .season-panel > .season-primary:hover {background:linear-gradient(166deg,#fff6d1,#e8c17b)}
+.season-session > form input {min-height:44px;font-size:1rem}
+.season-session .season-score {counter-reset:rank}
+.season-session .season-score li {counter-increment:rank;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;border:1px solid #d6c49e;padding:.75rem}
+.season-session .season-score li::before {content:counter(rank,decimal-leading-zero);color:#644b2d;font:700 .8rem var(--font-mono)}
+.season-session .season-score li.season-leader {background:#e2e7d7;border-color:#a2b397}
+.season-session .season-score li.season-leader::before {color:#274a35}
+.season-shelf .season-tile,.season-page .season-tile,.season-shelf .season-feature,.season-page .season-feature {isolation:isolate}
+.season-shelf .season-tile::before,.season-page .season-tile::before,.season-shelf .season-feature::before,.season-page .season-feature::before {
+  content:"";position:absolute;inset:5px;z-index:-1;border:1px solid currentColor;border-radius:inherit;opacity:.16;pointer-events:none;
+}
+.season-tile .season-art,.season-feature .season-art {filter:drop-shadow(0 4px 5px #10161342)}
+.season-game {grid-template-rows:auto auto auto;min-height:clamp(12.5rem,48vw,15rem);padding:clamp(.82rem,3vw,1.18rem)}
+.season-game .season-art,.season-tile[data-category] .season-art {background:#ffffff14;border-radius:.95rem;padding:.27rem;box-shadow:inset 0 0 0 1px #e8ba8150}
+.season-game[data-game=santa-imposter] {--tone:#214533;--tone-end:#081a12;--tone-border:#936d48}
+.season-game[data-game=heads-up] {--tone:#064a3a;--tone-end:#192e29;--tone-border:#67907c}
+.season-game[data-game=christmas-pictionary] {--tone:#663a29;--tone-end:#332717;--tone-border:#b58769}
+.season-game[data-game=christmas-bingo] {--tone:#574320;--tone-end:#312511;--tone-border:#997749}
+@media (orientation:landscape) and (max-height:520px) {
+  .season-session {padding-inline:max(1rem,calc((100% - 54rem) / 2))}
+  .season-session[data-stage=playing] .season-session-head {margin:.4rem 0}
+}
+/* The original camera collection retains its controls and all distinctive banners. */
+.season-camera-banner {border-bottom:3px solid #cb9b56;box-shadow:0 9px 24px -15px #3c220daa}
+.season-camera-banner::before {content:"";position:absolute;inset:.42rem .42rem 0;border:1px solid #ffe5a975;border-bottom:0;border-radius:.9rem .9rem 0 0;pointer-events:none}
+.season-camera-banner h1 {letter-spacing:-.016em}
+.season-camera-setup .season-camera-dock button {border:1px solid #ffe3a0;box-shadow:inset 0 0 0 2px #eebf635e,0 10px 26px -15px #781d16d0}
+@media (prefers-reduced-motion:reduce) {.season-camera-setup {animation-duration:.01ms!important}}
+/* Metadata above the card remains readable on each dark stage. */
+.season-session .season-social-turn,
+.season-session .season-social-turn > .season-social-step,
+.season-session .season-social-turn > svg {color:var(--foil)}
+.season-session > .season-queue-actions > button {min-height:44px}

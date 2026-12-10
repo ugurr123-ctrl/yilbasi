@@ -1,5 +1,5 @@
 import { seasonSeconds, seasonText } from './l10n';
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { GamePanelProps } from './types';
 
 type Pair = readonly [string, string];
@@ -48,20 +48,51 @@ function Secondary({ children, onClick, disabled }: { children: ReactNode; onCli
   return <button className="season-secondary" type="button" disabled={disabled} onClick={onClick}>{children}</button>;
 }
 
+type YearGlyphName = 'phone' | 'trophy' | 'clock' | 'star' | 'letter' | 'book' | 'sun' | 'snow' | 'pencil' | 'antlers' | 'hooves' | 'lights' | 'sleigh';
+const glyphPaths: Record<YearGlyphName, ReactNode> = {
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M10 6h4m-3 12h2M3 10l-2 2 2 2m18-4 2 2-2 2" /></>,
+  trophy: <><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8" /><path d="m11 8 1-1.5L13 8l-1 1.5z" /></>,
+  clock: <><circle cx="12" cy="13" r="8" /><path d="M12 8v5l3 2M9 2h6m-3 0v3m6 2 2-2" /></>,
+  star: <><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10z" /><path d="M18 3v4m-2-2h4M5 17v4m-2-2h4" /></>,
+  letter: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="m4 8 8 6 8-6m-16 9 4-4m12 4-4-4" /></>,
+  book: <><path d="M12 6a7 7 0 0 0-9-1v13a7 7 0 0 1 9 1 7 7 0 0 1 9-1V5a7 7 0 0 0-9 1zm0 0v13M6 8h3m-3 3h3m6-3h3m-3 3h3" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-1.5 1.5m-11 11L5 19m14 0-1.5-1.5m-11-11L5 5" /></>,
+  snow: <><path d="M12 2v20m-9-15 18 10M3 17 21 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 11l4-1-1-4m13 7-4 1 1 4M4 13l4 1-1 4m13-7-4-1 1-4" /></>,
+  pencil: <><path d="m5 15-1 5 5-1L21 7l-4-4zM15 5l4 4M5 15l4 4m3 1h8" /></>,
+  antlers: <path d="M11 20v-5H9a5 5 0 0 1-5-5V7m4 5V5m-4 4-2-2m11 13v-5h2a5 5 0 0 0 5-5V7m-4 5V5m4 4 2-2m-14 9a4 4 0 0 0 8 0" />,
+  hooves: <><path d="M6 3c-4 2-4 7-1 10 0-3 2-4 3-5l2 4c2-4 1-8-4-9zm12 0c4 2 4 7 1 10 0-3-2-4-3-5l-2 4c-2-4-1-8 4-9zM6 17v4m12-4v4" /></>,
+  lights: <><path d="M4 6c5 1 6 7 13 7l4-.5M5 6a3 3 0 1 1 .1 6l-.1-6m6 5a3 3 0 1 0 4 4l-4-4m9 2a3 3 0 1 1 2 4l-2-4M12 3v3m-1.5-1.5h3" /></>,
+  sleigh: <><path d="M3 7h3l2 7h9l3-5M2 18h18a2 2 0 0 0 2-2m-14 2v-4m9 4v-4M9 9h6V5H9z" /></>,
+};
+const motionGlyphs = ['antlers', 'hooves', 'lights', 'sleigh'] as const;
+
+function YearGlyph({ name, className = '' }: { name: YearGlyphName; className?: string }) {
+  return <svg className={`year-glyph ${className}`} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{glyphPaths[name]}</svg>;
+}
+
+function TimerChip({ lang, left }: { lang: string; left: number }) {
+  return <span className="year-timer" role="timer" data-urgent={left <= 5}><YearGlyph name="clock" /><bdi>{seasonSeconds(lang, left)}</bdi></span>;
+}
+
 function Pass({ name, lang, onReady, children }: { name: string; lang: string; onReady: () => void; children?: ReactNode }) {
-  return <section className="season-panel">
-    <p className="season-muted">{word(lang, 'Pass the phone to', 'Telefonu şu oyuncuya ver')}</p>
-    <h2>{name}</h2>
-    {children}
+  return <section className="season-panel year-handoff">
+    <span className="year-medallion"><YearGlyph name="phone" /></span>
+    <p className="season-muted year-eyebrow">{word(lang, 'Pass the phone to', 'Telefonu şu oyuncuya ver')}</p>
+    <h2><bdi>{name}</bdi></h2>
+    <div className="year-handoff-copy">{children}</div>
     <Primary onClick={onReady}>{word(lang, 'I’m ready', 'Hazırım')}</Primary>
   </section>;
 }
 
 function Rank({ scores, players, lang, onFinish }: Pick<GamePanelProps, 'players' | 'lang' | 'onFinish'> & { scores: number[] }) {
   const sent = useRef(false);
-  return <section className="season-panel"><h2>{word(lang, 'Final scores', 'Son puanlar')}</h2>
-    <ol>{players.map((name, i) => ({ name, i, score: scores[i] })).sort((a, b) => b.score - a.score).map(({ name, i, score }) =>
-      <li key={i}>{name} · <strong>{score}</strong></li>)}</ol>
+  const ranking = players.map((name, i) => ({ name, i, score: scores[i] })).sort((a, b) => b.score - a.score);
+  return <section className="season-panel year-ranking">
+    <span className="year-medallion"><YearGlyph name="trophy" /></span>
+    <h2>{word(lang, 'Final scores', 'Son puanlar')}</h2>
+    <ol>{ranking.map(({ name, i, score }) =>
+      <li key={i} data-leader={score > 0 && score === ranking[0]?.score}><bdi>{name}</bdi><strong>{score}</strong></li>)}</ol>
     <Primary onClick={() => { if (!sent.current) { sent.current = true; onFinish(scores); } }}>{word(lang, 'Finish game', 'Oyunu bitir')}</Primary>
   </section>;
 }
@@ -155,21 +186,24 @@ function MidnightRush({ players, lang, seed, onFinish }: GamePanelProps) {
   </Pass>;
   const ended = next === 13 || Date.now() >= deadline;
   const score = Math.max(0, next - 1 - misses);
-  return <section className="season-panel">
-    <h2>{players[turn]} · {word(lang, 'Midnight Rush', 'Gece Yarısı Yarışı')}</h2>
-    <p className="season-muted" role="timer">{word(lang, 'Time', 'Süre')}: {left}s · {word(lang, 'Score', 'Puan')}: {score}</p>
-    {ended ? <><h3>{next === 13 ? word(lang, 'You reached midnight!', 'Gece yarısına ulaştın!') : word(lang, 'Time’s up!', 'Süre doldu!')}</h3>
+  return <section className="season-panel year-rush">
+    <div className="year-toolbar"><p className="season-muted"><bdi>{players[turn]}</bdi></p><TimerChip {...{lang,left}} /></div>
+    <h2>{word(lang, 'Midnight Rush', 'Gece Yarısı Yarışı')}</h2>
+    <dl className="year-rush-stats">
+      {!ended && <div><dt>{word(lang, 'Find', 'Bul')}</dt><dd>{next.toString().padStart(2, '0')}</dd></div>}
+      <div><dt>{word(lang, 'Score', 'Puan')}</dt><dd>{score}</dd></div>
+    </dl>
+    {ended ? <><h3 className="year-result" role="status">{next === 13 ? word(lang, 'You reached midnight!', 'Gece yarısına ulaştın!') : word(lang, 'Time’s up!', 'Süre doldu!')}</h3>
       <Primary onClick={() => {
         setScores(scores.map((old, i) => i === turn ? score : old));
         setTurn(turn + 1); setDeadline(null); setNext(1); setMisses(0);
       }}>{word(lang, 'Continue', 'Devam et')}</Primary></> :
-      <><p>{word(lang, 'Find', 'Bul')}: <strong>{next}</strong></p>
-        <div className="season-actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>
+      <div className="season-actions year-rush-grid">
           {tiles.map((value) => <button type="button" className="season-choice" key={value} disabled={value < next} onClick={() => {
             if (Date.now() >= deadline) return;
             if (value === next) setNext(next + 1); else setMisses(misses + 1);
           }}>{value}</button>)}
-        </div></>}
+      </div>}
   </section>;
 }
 
@@ -184,10 +218,19 @@ function Predict2027({ players, lang, seed, onFinish }: GamePanelProps) {
   const order = players.map((_, index) => (index + round) % players.length);
   if (stage === 'reveal') {
     const increments = agreementScore(answers);
-    return <section className="season-panel"><h2>{show(lang, question)}</h2>
-      <p>{show(lang, a)} · {answers.filter((answer) => answer === 0).length}</p>
-      <p>{show(lang, b)} · {answers.filter((answer) => answer === 1).length}</p>
-      <ul>{order.map((i, step) => <li key={i}>{players[i]} · {show(lang, answers[step] === 0 ? a : b)} · +{increments[step]}</li>)}</ul>
+    return <section className="season-panel year-forecast">
+      <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="star" /></span><bdi className="year-chip">{round + 1}/3</bdi></div>
+      <h2>{show(lang, question)}</h2>
+      <div className="year-forecast-tallies">
+        {[a, b].map((option, index) => {
+          const count = answers.filter((answer) => answer === index).length;
+          return <div className="year-tally" key={index} data-option={index}>
+            <p><span>{show(lang, option)}</span><strong>{count}</strong></p>
+            <div className="year-tally-track" aria-hidden="true"><i style={{ inlineSize: `${count / players.length * 100}%` }} /></div>
+          </div>;
+        })}
+      </div>
+      <ul className="year-forecast-results">{order.map((i, step) => <li key={i}><bdi>{players[i]}</bdi><span>{show(lang, answers[step] === 0 ? a : b)}</span><bdi>+{increments[step]}</bdi></li>)}</ul>
       <Primary onClick={() => {
         setScores(scores.map((v, i) => v + increments[order.indexOf(i)]));
         if (round === 2) setStage('done');
@@ -200,8 +243,14 @@ function Predict2027({ players, lang, seed, onFinish }: GamePanelProps) {
     setAnswers([...answers, answer]); setVisible(false);
     if (answers.length + 1 === players.length) setStage('reveal');
   }
-  return <section className="season-panel"><p className="season-muted">{round + 1}/3 · {player}</p><h2>{show(lang, question)}</h2>
-    <div className="season-actions"><Primary onClick={() => choose(0)}>{show(lang, a)}</Primary><Secondary onClick={() => choose(1)}>{show(lang, b)}</Secondary></div>
+  return <section className="season-panel year-forecast">
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="star" /></span><p className="season-muted"><bdi>{player}</bdi> · <bdi>{round + 1}/3</bdi></p></div>
+    <h2>{show(lang, question)}</h2>
+    <div className="season-actions year-forecast-options">
+      {[a, b].map((option, index) => <button type="button" key={index} className="season-choice" onClick={() => choose(index)}>
+        <span className="year-option-number" aria-hidden="true">0{index + 1}</span><span>{show(lang, option)}</span>
+      </button>)}
+    </div>
   </section>;
 }
 
@@ -218,13 +267,15 @@ function ResolutionGuess({ players, lang, seed, onFinish }: GamePanelProps) {
   if (values.length < players.length) {
     const name = players[values.length];
     if (!revealed) return <Pass name={name} lang={lang} onReady={() => setRevealed(true)}><p>{word(lang, 'Write an anonymous, playful resolution. Don’t include your name or personal information.', 'İsimsiz, eğlenceli bir hedef yaz. Adını ya da kişisel bilgilerini yazma.')}</p></Pass>;
-    return <section className="season-panel"><h2>{show(lang, prompt)}</h2>
-      <form className="season-inputs" onSubmit={(e) => {
+    return <section className="season-panel year-envelope">
+      <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="letter" /></span><p className="season-muted"><bdi>{name}</bdi> · <bdi>{values.length + 1}/{players.length}</bdi></p></div>
+      <h2>{show(lang, prompt)}</h2>
+      <form className="season-inputs year-note-entry" onSubmit={(e) => {
         e.preventDefault();
         if (!input.trim()) return;
         setValues([...values, input.trim()]); setInput(''); setRevealed(false);
       }}>
-        <input autoComplete="off" value={input} maxLength={75} onChange={(e) => setInput(e.target.value)} aria-label={word(lang, 'Your resolution', 'Hedefin')} />
+        <label>{word(lang, 'Your resolution', 'Hedefin')}<input dir="auto" autoComplete="off" value={input} maxLength={75} onChange={(e) => setInput(e.target.value)} aria-label={word(lang, 'Your resolution', 'Hedefin')} /></label>
         <button type="submit" disabled={!input.trim()} className="season-primary">{word(lang, 'Seal answer', 'Cevabı gizle')}</button>
       </form>
     </section>;
@@ -233,11 +284,13 @@ function ResolutionGuess({ players, lang, seed, onFinish }: GamePanelProps) {
   const guesser = order[(round + 1) % order.length];
   const candidates = players.map((_, i) => i).filter((i) => i !== guesser);
   if (!revealed) return <Pass name={players[guesser]} lang={lang} onReady={() => setRevealed(true)}><p>{word(lang, 'You’re guessing who wrote the next resolution. Keep the answer private until the reveal.', 'Sıradaki hedefi kimin yazdığını tahmin edeceksin. Açıklanana kadar cevabı kendine sakla.')}</p></Pass>;
-  return <section className="season-panel"><p className="season-muted">{round + 1}/{players.length} · {players[guesser]}</p><h2>{word(lang, 'Who wrote this?', 'Bunu kim yazdı?')}</h2>
-    <p className="season-card">{values[actual]}</p>
-    {guess === null ? <div className="season-actions">
-      {candidates.map((i) => <Secondary key={i} onClick={() => setGuess(i)}>{players[i]}</Secondary>)}
-    </div> : <><p>{word(lang, 'The author was', 'Yazan kişi')}: <strong>{players[actual]}</strong> · {guess === actual ? '+1' : '+0'}</p>
+  return <section className="season-panel year-envelope">
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="letter" /></span><p className="season-muted"><bdi>{players[guesser]}</bdi> · <bdi>{round + 1}/{players.length}</bdi></p></div>
+    <h2>{word(lang, 'Who wrote this?', 'Bunu kim yazdı?')}</h2>
+    <blockquote className="season-card year-note"><bdi>{values[actual]}</bdi></blockquote>
+    {guess === null ? <div className="season-actions year-candidate-grid">
+      {candidates.map((i) => <Secondary key={i} onClick={() => setGuess(i)}><bdi>{players[i]}</bdi></Secondary>)}
+    </div> : <><p className="year-result" role="status">{word(lang, 'The author was', 'Yazan kişi')}: <strong><bdi>{players[actual]}</bdi></strong> · <bdi>{guess === actual ? '+1' : '+0'}</bdi></p>
       <Primary onClick={() => {
         if (guess === actual) setScores(scores.map((s, i) => i === guesser ? s + 1 : s));
         setRound(round + 1); setGuess(null); setRevealed(false);
@@ -261,11 +314,15 @@ function YearReview({ players, lang, seed, onFinish }: GamePanelProps) {
     setTurn(turn + 1); setPhase('pass'); setDeadline(null);
   };
   if (phase === 'pass') return <Pass name={teller} lang={lang} onReady={() => { setDeadline(Date.now() + 35_000); setPhase('story'); }}><p>{word(lang, 'Tell a short true story and add concrete details. A listener earns a point by remembering a detail asked at the end.', 'Kısa, gerçek bir anı anlat ve somut ayrıntılar ekle. Dinleyen oyuncu sonunda sorulan ayrıntıyı hatırlarsa puan alır.')}</p></Pass>;
-  if (phase === 'story') return <section className="season-panel"><p className="season-muted" role="timer">{teller} · {seasonSeconds(lang,left)}</p>
-    <h2>{show(lang, story)}</h2><p>{word(lang, 'Include where, when, and what actually happened. The question stays hidden for now.', 'Yer, zaman ve olayın ne olduğunu söyle. Soru şimdilik gizli.')}</p>
+  if (phase === 'story') return <section className="season-panel year-story">
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="book" /></span><TimerChip {...{lang,left}} /></div>
+    <p className="season-muted"><bdi>{teller}</bdi></p>
+    <h2 className="year-story-prompt">{show(lang, story)}</h2><p>{word(lang, 'Include where, when, and what actually happened. The question stays hidden for now.', 'Yer, zaman ve olayın ne olduğunu söyle. Soru şimdilik gizli.')}</p>
     <div className="season-actions"><Primary onClick={() => { setPhase('question'); setDeadline(null); }}>{left > 0 ? word(lang, 'Story told', 'Anı anlatıldı') : word(lang, 'Reveal question', 'Soruyu göster')}</Primary>
     <Secondary onClick={() => advance(false)}>{word(lang, 'Skip story', 'Anıyı geç')}</Secondary></div></section>;
-  return <section className="season-panel"><p className="season-muted">{players[listener]} · {word(lang, 'answer out loud', 'sesli yanıtla')}</p><h2>{show(lang, detail)}</h2>
+  return <section className="season-panel year-story" data-phase="recall">
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="book" /></span><p className="season-muted"><bdi>{players[listener]}</bdi> · {word(lang, 'answer out loud', 'sesli yanıtla')}</p></div>
+    <h2 className="year-story-prompt">{show(lang, detail)}</h2>
     <p>{word(lang, 'The storyteller decides whether the answer matches. No point if that detail was never mentioned.', 'Yanıtın doğru olup olmadığına anlatan karar verir. O ayrıntı hiç söylenmediyse puan verilmez.')}</p>
     <div className="season-actions"><Primary onClick={() => advance(true)}>{word(lang, 'Remembered · +1', 'Hatırladı · +1')}</Primary><Secondary onClick={() => advance(false)}>{word(lang, 'Missed or not told', 'Hatırlamadı veya söylenmedi')}</Secondary></div></section>;
 }
@@ -286,14 +343,21 @@ function DontMelt({ players, lang, seed, onFinish }: GamePanelProps) {
     setScores(scores.map((old, i) => i === turn ? (melted ? 0 : snow) : old));
     setTurn(turn + 1); setVisible(false); setStep(0); setHeat(0); setSnow(0);
   };
-  return <section className="season-panel"><p className="season-muted">{players[turn]} · {word(lang, 'Move', 'Hamle')} {Math.min(step + 1, suns.length)}/{suns.length}</p>
+  return <section className="season-panel year-melt" data-hot={heat >= 5}>
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="snow" /></span><p className="season-muted"><bdi>{players[turn]}</bdi> · {word(lang, 'Move', 'Hamle')} <bdi>{Math.min(step + 1, suns.length)}/{suns.length}</bdi></p></div>
     <h2>{word(lang, 'Don’t Melt', 'Erime Sakın')}</h2>
-    <p><strong>{word(lang, 'Heat', 'Sıcaklık')}: {heat}/7</strong> · <strong>{word(lang, 'Snow', 'Kar')}: {snow}</strong></p>
-    <progress value={Math.min(7, heat)} max={7} aria-label={word(lang, 'Heat level', 'Sıcaklık seviyesi')} />
-    {done ? <><p>{melted ? word(lang, 'Melted! No points this turn.', 'Eridin! Bu tur puan yok.') : word(lang, 'Made it through the heat.', 'Sıcağı atlatmayı başardın.')}</p><Primary onClick={finish}>{word(lang, 'Continue', 'Devam et')}</Primary></> :
-      <div className="season-actions">
-        <Primary onClick={() => { setHeat(nextHeat(heat, 'gather', suns[step])); setSnow(snow + 1); setStep(step + 1); }}>{word(lang, 'Gather snow', 'Kar topla')} · +{suns[step]} {word(lang, 'heat', 'sıcaklık')}</Primary>
-        <Secondary onClick={() => { setHeat(nextHeat(heat, 'shade', suns[step])); setStep(step + 1); }}>{word(lang, 'Cool in shade', 'Gölgede serinle')} · −2 {word(lang, 'heat', 'sıcaklık')}</Secondary>
+    <div className="year-melt-stats">
+      <p><YearGlyph name="sun" /><span>{word(lang, 'Heat', 'Sıcaklık')}</span><strong><bdi>{Math.min(7, heat)}/7</bdi></strong></p>
+      <p><YearGlyph name="snow" /><span>{word(lang, 'Snow', 'Kar')}</span><strong>{snow}</strong></p>
+    </div>
+    <div className="year-heat">
+      <progress value={Math.min(7, heat)} max={7} aria-label={word(lang, 'Heat level', 'Sıcaklık seviyesi')} />
+      <div className="year-heat-segments" aria-hidden="true">{Array.from({length:7}, (_, i) => <i key={i} data-filled={i < heat} data-danger={i >= 4} />)}</div>
+    </div>
+    {done ? <><p className="year-result" role="status">{melted ? word(lang, 'Melted! No points this turn.', 'Eridin! Bu tur puan yok.') : word(lang, 'Made it through the heat.', 'Sıcağı atlatmayı başardın.')}</p><Primary onClick={finish}>{word(lang, 'Continue', 'Devam et')}</Primary></> :
+      <div className="season-actions year-melt-actions">
+        <Primary onClick={() => { setHeat(nextHeat(heat, 'gather', suns[step])); setSnow(snow + 1); setStep(step + 1); }}><YearGlyph name="snow" /><span>{word(lang, 'Gather snow', 'Kar topla')} · <bdi>+{suns[step]}</bdi> {word(lang, 'heat', 'sıcaklık')}</span></Primary>
+        <Secondary onClick={() => { setHeat(nextHeat(heat, 'shade', suns[step])); setStep(step + 1); }}><YearGlyph name="sun" /><span>{word(lang, 'Cool in shade', 'Gölgede serinle')} · <bdi>−2</bdi> {word(lang, 'heat', 'sıcaklık')}</span></Secondary>
       </div>}
   </section>;
 }
@@ -326,15 +390,14 @@ function DrawingPad({ strokes, setStrokes, lang, disabled }: { strokes: readonly
     });
   };
   const release = (e: ReactPointerEvent<SVGSVGElement>) => { if (live.current === e.pointerId) live.current = null; };
-  const style: CSSProperties = { touchAction: 'none', width: '100%', aspectRatio: '360 / 230', display: 'block', background: '#fff8e7', border: '2px solid #c9a569', borderRadius: 14, userSelect: 'none' };
-  return <>
-    <svg viewBox="0 0 360 230" preserveAspectRatio="none" style={style} role="img" aria-label={word(lang, 'Pictionary drawing board', 'Çiz Bakalım çizim tahtası')} onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+  return <div className="year-board">
+    <svg className="year-board-canvas" viewBox="0 0 360 230" preserveAspectRatio="none" role="img" aria-label={word(lang, 'Pictionary drawing board', 'Çiz Bakalım çizim tahtası')} onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
       {strokes.map((stroke, i) => stroke.length === 1 ?
         <circle key={i} cx={stroke[0][0]} cy={stroke[0][1]} r="2.5" fill="#17362a" /> :
         <polyline key={i} points={stroke.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#17362a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>)}
     </svg>
-    <div className="season-actions"><Secondary disabled={disabled || !strokes.length} onClick={() => { live.current = null; setStrokes((s) => s.slice(0, -1)); }}>{word(lang, 'Undo stroke', 'Son çizgiyi geri al')}</Secondary></div>
-  </>;
+    <div className="season-actions year-board-tools"><Secondary disabled={disabled || !strokes.length} onClick={() => { live.current = null; setStrokes((s) => s.slice(0, -1)); }}>{word(lang, 'Undo stroke', 'Son çizgiyi geri al')}</Secondary></div>
+  </div>;
 }
 
 function Pictionary({ players, lang, seed, teamMode, onFinish }: GamePanelProps) {
@@ -353,29 +416,39 @@ function Pictionary({ players, lang, seed, teamMode, onFinish }: GamePanelProps)
     setTurn(turn + 1); setPhase('pass'); setDeadline(null); setStrokes([]); setSkipIndex(0);
   };
   if (phase === 'pass') return <Pass name={players[turn]} lang={lang} onReady={() => setPhase('secret')}><p>{teamMode ? word(lang, 'Only the artist sees the word. Their own team has 40 seconds to guess. Correct guesses score one for that team. The other team keeps time.', 'Kelimeyi sadece çizen görür. Kendi takımının 40 saniyesi var; doğru tahmin takıma bir puan verir. Diğer takım süreyi tutar.') : word(lang, 'Only the artist looks at the word. Draw with your finger; no letters, numbers, or talking. The first correct guess earns the artist and guesser one point each.', 'Kelimeyi yalnızca çizen görür. Parmağınla çiz; harf, rakam ve konuşmak yasak. İlk doğru tahminde çizen ve bilen birer puan alır.')}</p></Pass>;
-  if (phase === 'secret') return <section className="season-panel"><p className="season-muted">{word(lang, 'Artist only', 'Sadece çizen baksın')}</p><h2>{show(lang, target)}</h2><div className="season-actions">
+  if (phase === 'secret') return <section className="season-panel year-drawing" data-phase="secret">
+    <div className="year-toolbar"><span className="year-medallion"><YearGlyph name="pencil" /></span><p className="season-muted">{word(lang, 'Artist only', 'Sadece çizen baksın')}</p></div>
+    <h2 className="year-drawing-target">{show(lang, target)}</h2><div className="season-actions">
     <Primary onClick={() => { setDeadline(Date.now() + 40_000); setPhase('draw'); }}>{word(lang, 'Hide word and draw', 'Kelimeyi gizle ve çiz')}</Primary>
     <Secondary disabled={skipIndex >= 1} onClick={() => setSkipIndex(1)}>{word(lang, 'New word (once)', 'Yeni kelime (bir kez)')}</Secondary>
   </div></section>;
   const expired = Boolean(deadline && Date.now() >= deadline);
-  if (phase === 'draw') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {seasonSeconds(lang,left)}</p><h2>{word(lang, 'Draw now', 'Çizmeye başla')}</h2>
+  if (phase === 'draw') return <section className="season-panel year-drawing">
+    <div className="year-toolbar"><p className="season-muted"><bdi>{players[turn]}</bdi></p><TimerChip {...{lang,left}} /></div>
+    <h2>{word(lang, 'Draw now', 'Çizmeye başla')}</h2>
     <DrawingPad {...{ strokes, setStrokes, lang }} disabled={expired} />
     <div className="season-actions">
       <Primary disabled={expired || !strokes.length} onClick={() => { if (deadline && Date.now() < deadline) setPhase('judge'); }}>{word(lang, 'Someone guessed it', 'Biri doğru bildi')}</Primary>
       <Secondary onClick={() => advance()}>{expired ? word(lang, 'Time’s up · next', 'Süre doldu · sıradaki') : word(lang, 'Pass · no points', 'Pas · puan yok')}</Secondary>
     </div></section>;
-  if (teamMode) return <section className="season-panel"><h2>{show(lang,target)}</h2><div className="season-actions">
+  if (teamMode) return <section className="season-panel year-drawing" data-phase="judge"><h2 className="year-drawing-target">{show(lang,target)}</h2><div className="season-actions">
     <Primary onClick={()=>advance(turn)}>{word(lang, 'Active team guessed · +1', 'Sıradaki takım bildi · +1')}</Primary>
     <Secondary onClick={()=>advance()}>{word(lang, 'No point · next', 'Puan yok · sıradaki')}</Secondary>
   </div></section>;
-  return <section className="season-panel"><h2>{show(lang, target)}</h2><p>{word(lang, 'Who guessed it first?', 'İlk kim bildi?')}</p><div className="season-actions">
-    {players.map((name, i) => i !== turn ? <Primary key={i} onClick={() => advance(i)}>{name} · +1</Primary> : null)}
+  return <section className="season-panel year-drawing" data-phase="judge"><h2 className="year-drawing-target">{show(lang, target)}</h2><p>{word(lang, 'Who guessed it first?', 'İlk kim bildi?')}</p><div className="season-actions year-candidate-grid">
+    {players.map((name, i) => i !== turn ? <Primary key={i} onClick={() => advance(i)}><bdi>{name}</bdi> · <bdi>+1</bdi></Primary> : null)}
     <Secondary onClick={() => advance()}>{word(lang, 'Nobody · next', 'Kimse · sıradaki')}</Secondary>
   </div></section>;
 }
 
 export function reindeerCode(seed: number, leg: number): number[] {
   return Array.from({ length: 3 + leg }, (_, i) => seasonalShuffle([0, 1, 2, 3], seed ^ Math.imul(1 + leg * 12 + i, 1911520717))[0]);
+}
+
+function ReindeerStrip({ code, lang }: { code: readonly number[]; lang: string }) {
+  return <ol className="year-sleigh-strip">{code.map((command, i) => <li key={i} data-command={command}>
+    <YearGlyph name={motionGlyphs[command]} /><span>{show(lang, motion[command])}</span>
+  </li>)}</ol>;
 }
 
 function ReindeerChallenge({ players, lang, seed, onFinish }: GamePanelProps) {
@@ -396,19 +469,25 @@ function ReindeerChallenge({ players, lang, seed, onFinish }: GamePanelProps) {
   if (turn >= players.length) return <Rank {...{ players, lang, onFinish, scores }} />;
   const startMemory = () => { setPhase('memorize'); setDeadline(Date.now() + 3_000); };
   if (phase === 'pass') return <Pass name={players[turn]} lang={lang} onReady={startMemory}><p>{word(lang, 'Memorize the sleigh commands. When the sequence disappears, replay it in order. A flawless sequence is one point. Three sequences per player.', 'Kızak komutlarını ezberle. Dizi kaybolunca komutlara sırayla dokun. Kusursuz dizi bir puan. Her oyuncuya üç dizi.')}</p></Pass>;
-  if (phase === 'memorize') return <section className="season-panel"><p className="season-muted" role="timer">{players[turn]} · {seasonSeconds(lang,left)}</p><h2>{word(lang, 'Memorize these commands', 'Komutları ezberle')}</h2>
-    <ol>{code.map((command, i) => <li key={i}>{show(lang, motion[command])}</li>)}</ol>
+  if (phase === 'memorize') return <section className="season-panel year-sleigh" data-phase="memorize">
+    <div className="year-toolbar"><p className="season-muted"><bdi>{players[turn]}</bdi></p><TimerChip {...{lang,left}} /></div>
+    <h2>{word(lang, 'Memorize these commands', 'Komutları ezberle')}</h2>
+    <ReindeerStrip {...{code,lang}} />
   </section>;
-  if (phase === 'recall') return <section className="season-panel"><p className="season-muted">{players[turn]} · {leg + 1}/3</p><h2>{word(lang, 'Replay the sequence', 'Komutları tekrarla')}</h2><p>{cursor + 1}/{code.length}</p>
-    <div className="season-actions">{motion.map((command, i) => <Secondary key={i} onClick={() => {
+  if (phase === 'recall') return <section className="season-panel year-sleigh" data-phase="recall">
+    <div className="year-toolbar"><p className="season-muted"><bdi>{players[turn]}</bdi> · <bdi>{leg + 1}/3</bdi></p><bdi className="year-chip">{cursor + 1}/{code.length}</bdi></div>
+    <h2>{word(lang, 'Replay the sequence', 'Komutları tekrarla')}</h2>
+    <div className="year-sleigh-progress" aria-hidden="true">{code.map((_, i) => <i key={i} data-entered={i < cursor} />)}</div>
+    <div className="season-actions year-sleigh-buttons">{motion.map((command, i) => <button type="button" className="season-choice" key={i} data-command={i} onClick={() => {
       if (i !== code[cursor]) { setMatched(false); setPhase('result'); }
       else if (cursor + 1 === code.length) {
         setMatched(true); setScores(scores.map((s, p) => p === turn ? s + 1 : s)); setPhase('result');
       } else setCursor(cursor + 1);
-    }}>{show(lang, command)}</Secondary>)}</div>
+    }}><YearGlyph name={motionGlyphs[i]} /><span>{show(lang, command)}</span></button>)}</div>
   </section>;
-  return <section className="season-panel"><h2>{matched ? word(lang, 'Perfect flight! · +1', 'Kusursuz uçuş! · +1') : word(lang, 'Wrong command · +0', 'Yanlış komut · +0')}</h2>
-    <p>{code.map((command) => show(lang, motion[command])).join(' → ')}</p>
+  return <section className="season-panel year-sleigh" data-phase="result" data-match={matched}>
+    <h2 role="status">{matched ? word(lang, 'Perfect flight! · +1', 'Kusursuz uçuş! · +1') : word(lang, 'Wrong command · +0', 'Yanlış komut · +0')}</h2>
+    <ReindeerStrip {...{code,lang}} />
     <Primary onClick={() => {
       setCursor(0); setMatched(false);
       if (leg >= 2) { setLeg(0); setTurn(turn + 1); setPhase('pass'); }
@@ -417,15 +496,18 @@ function ReindeerChallenge({ players, lang, seed, onFinish }: GamePanelProps) {
   </section>;
 }
 
+const yearPanels = {
+  'midnight-rush': MidnightRush,
+  'predict-2027': Predict2027,
+  'resolution-guess': ResolutionGuess,
+  'year-in-review': YearReview,
+  'dont-melt': DontMelt,
+  'christmas-pictionary': Pictionary,
+  'reindeer-challenge': ReindeerChallenge,
+} as const;
+
 export function YearGames(props: GamePanelProps) {
-  switch (props.id) {
-    case 'midnight-rush': return <MidnightRush key={props.seed} {...props} />;
-    case 'predict-2027': return <Predict2027 key={props.seed} {...props} />;
-    case 'resolution-guess': return <ResolutionGuess key={props.seed} {...props} />;
-    case 'year-in-review': return <YearReview key={props.seed} {...props} />;
-    case 'dont-melt': return <DontMelt key={props.seed} {...props} />;
-    case 'christmas-pictionary': return <Pictionary key={props.seed} {...props} />;
-    case 'reindeer-challenge': return <ReindeerChallenge key={props.seed} {...props} />;
-    default: throw new Error(`Unknown year game: ${props.id}`);
-  }
+  if (!Object.hasOwn(yearPanels, props.id)) throw new Error(`Unknown year game: ${props.id}`);
+  const Panel = yearPanels[props.id as keyof typeof yearPanels];
+  return <div className="year-game" data-year-game={props.id}><Panel key={props.seed} {...props} /></div>;
 }

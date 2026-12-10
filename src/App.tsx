@@ -26,6 +26,10 @@ import { LanguageSelectorModal } from './components/LanguageSelectorModal';
 import { GAMES, type Category, type SeasonalGame } from './seasonal/catalog';
 import { SeasonalHome, SeasonalHub, VideoShelf } from './seasonal/Hub';
 import { SeasonalSession } from './seasonal/Session';
+import './seasonal/polish.css';
+import './seasonal/social-polish.css';
+import './seasonal/christmas-polish.css';
+import './seasonal/year-polish.css';
 import { seasonText } from './seasonal/l10n';
 import { GAMES_CATALOG } from './data/games';
 

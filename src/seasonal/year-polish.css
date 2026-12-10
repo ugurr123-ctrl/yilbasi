@@ -1,0 +1,233 @@
+/* Seven single-phone games, one winter family. All selectors are local to YearGames. */
+.year-game {
+  --year-cream: #fff7e9;
+  --year-gold: #f1cf90;
+  --year-dark: #102c23;
+  --year-darker: #0c201b;
+  --year-dark-muted: #d8d7c4;
+  --year-paper: #fff9ec;
+  --year-ink: #282622;
+  --year-meta: #60534b;
+  --year-edge: #e2cfaf;
+  --year-accent: #8f3344;
+  --year-tint: #f6e7cd;
+  min-inline-size: 0;
+}
+.year-game[data-year-game="midnight-rush"],
+.year-game[data-year-game="predict-2027"],
+.year-game[data-year-game="reindeer-challenge"] {
+  --year-dark: #202d44;
+  --year-darker: #141d2e;
+  --year-dark-muted: #e1ddec;
+  --year-accent: #654064;
+}
+.year-game[data-year-game="resolution-guess"] { --year-dark: #682f40; --year-darker: #402331; --year-tint: #f2dfdc; }
+.year-game[data-year-game="dont-melt"] { --year-dark: #213c4c; --year-darker: #172b3e; --year-tint: #ebf2ee; }
+
+.year-game > .season-panel {
+  position: relative;
+  isolation: isolate;
+  gap: clamp(.75rem, 2.5vw, 1.15rem);
+  padding: clamp(.9rem, 4.5vw, 1.85rem);
+  border: 1px solid var(--year-edge);
+  border-radius: 1.4rem;
+  background: var(--year-paper);
+  color: var(--year-ink);
+  box-shadow: 0 16px 30px -22px #26231f62, inset 0 1px #fff9;
+  overflow-wrap: anywhere;
+}
+.year-game h2 { text-wrap: pretty; letter-spacing: -.023em; }
+.year-game > .season-panel > .season-primary { justify-self: start; }
+.year-game .season-actions { align-items: stretch; }
+.year-game button { min-block-size: 2.85rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.year-game .season-primary { background: #163d2e; color: #fff9e9; border-color: #163d2e; }
+.year-game .season-primary:hover:not(:disabled) { background: #23543d; }
+.year-game button:focus-visible, .year-game input:focus-visible { outline: 2px solid #ad6732; outline-offset: 3px; }
+.year-game .season-muted { color: var(--year-meta); margin: 0; }
+.year-game .year-glyph { display: block; flex: none; inline-size: 1.4rem; block-size: 1.4rem; }
+.year-game .year-medallion {
+  display: grid; place-items: center; justify-self: start; flex: none;
+  inline-size: 2.85rem; block-size: 2.85rem;
+  border: 1px solid #d9ba82; border-radius: .92rem;
+  color: #805222; background: #f5e6c9;
+}
+.year-game .year-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: .65rem;
+  min-inline-size: 0;
+}
+.year-game .year-toolbar > p { min-inline-size: 0; }
+.year-game .year-chip, .year-game .year-timer {
+  display: inline-flex; align-items: center; justify-content: center; gap: .38rem;
+  border: 1px solid #dbbd85; border-radius: 99rem; flex: none;
+  min-block-size: 2.15rem; padding: .24rem .67rem;
+  color: #603d26; background: #f7e8cc;
+  font-size: .84rem; font-weight: 790; font-variant-numeric: tabular-nums;
+}
+.year-game .year-timer .year-glyph { inline-size: .95rem; block-size: .95rem; }
+.year-game .year-timer[data-urgent="true"] { background: #f8ddd4; border-color: #d99c8e; color: #732e2d; }
+.year-game .year-result {
+  border: 1px solid #ddc79f; border-radius: .8rem;
+  padding: .72rem .85rem; background: #f8eacc; color: #4f3828;
+}
+.year-game .year-eyebrow { font-size: .8rem; font-weight: 790; letter-spacing: .025em; }
+
+.year-game > :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) {
+  background:
+    radial-gradient(ellipse at 95% 0, #e9c07624, transparent 52%),
+    linear-gradient(145deg, var(--year-dark), var(--year-darker));
+  border-color: #eee0b250; color: var(--year-cream);
+  box-shadow: 0 18px 33px -18px #1d211d91, inset 0 1px #f9edce29;
+}
+.year-game :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) .season-muted { color: var(--year-dark-muted); }
+.year-game :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) .year-medallion {
+  border-color: #edd09b72; color: var(--year-gold); background: #fff0d013;
+}
+.year-game :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) .season-primary {
+  background: var(--year-gold); border-color: var(--year-gold); color: #292023;
+}
+.year-game :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) .season-primary:hover:not(:disabled) { background: #fae0a9; }
+.year-game :is(.year-handoff,.year-rush,.year-forecast,.year-sleigh) button:focus-visible { outline-color: #ffedc0; }
+
+.year-game .year-handoff {
+  justify-items: center; text-align: center;
+  gap: .64rem; padding-block: clamp(1.15rem, 5vw, 2.2rem);
+}
+.year-game .year-handoff :is(.year-medallion,.season-primary) { justify-self: center; }
+.year-game .year-handoff .year-medallion { inline-size: 3.35rem; block-size: 3.35rem; border-radius: 50%; }
+.year-game .year-handoff h2 { font-size: clamp(1.43rem, 5.5vw, 2.15rem); }
+.year-game .year-handoff-copy { color: var(--year-dark-muted); max-inline-size: 31rem; margin-block-end: .38rem; }
+
+.year-game .year-ranking ol { display: grid; gap: .43rem; padding: 0; margin: 0; list-style: none; }
+.year-game .year-ranking li {
+  display: flex; justify-content: space-between; gap: .7rem; align-items: center;
+  border: 1px solid #e6d4b8; border-radius: .75rem; padding: .55rem .74rem; background: #fffdf7;
+}
+.year-game .year-ranking li > strong {
+  min-inline-size: 2.1rem; padding: .25rem .5rem; background: #f6ebd8; border-radius: .45rem;
+  color: #654626; text-align: center; font-variant-numeric: tabular-nums;
+}
+.year-game .year-ranking li[data-leader="true"] { background: #e9efe1; border-color: #becdb8; }
+.year-game .year-ranking li[data-leader="true"] > strong { background: #d7e6d3; color: #17402f; }
+
+.year-game .year-rush-stats { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.year-game .year-rush-stats > div {
+  display: flex; align-items: center; justify-content: space-between; gap: .55rem; flex: 1 1 8rem;
+  border: 1px solid #e6c98d6b; border-radius: .72rem; background: #f6e4b316; padding: .52rem .68rem;
+}
+.year-game .year-rush-stats dt { color: var(--year-dark-muted); font-size: .8rem; }
+.year-game .year-rush-stats dd { margin: 0; color: var(--year-gold); font-weight: 850; font-variant-numeric: tabular-nums; }
+.year-game .year-rush-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(.35rem, 1.6vw, .68rem); direction: ltr; }
+.year-game .year-rush-grid .season-choice {
+  background: #f9efd8; border: 1px solid #f4dca6; color: #2b2740; min-block-size: clamp(2.8rem, 13vw, 4.2rem);
+  padding: .35rem; font-size: clamp(1rem, 5vw, 1.45rem); font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -3px #b894503d, 0 4px 8px #10152028;
+}
+.year-game .year-rush-grid .season-choice:hover:not(:disabled) { background: #fff7df; }
+.year-game .year-rush-grid .season-choice:disabled {
+  opacity: 1; background: #293448; border-color: #5b6378; color: #b8bccb; box-shadow: none; text-decoration: line-through;
+}
+
+.year-game .year-forecast-options, .year-game .year-candidate-grid, .year-game .year-sleigh-buttons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.year-game .year-forecast-options .season-choice {
+  justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: .5rem;
+  text-align: start; min-block-size: 6rem; background: #f8efdf; border-color: #ecd39e; color: #2d2636;
+}
+.year-game .year-forecast-options .season-choice:last-child { background: #efe4ee; border-color: #dcbed9; }
+.year-game .year-forecast-options .season-choice:hover { background: #fff8ec; }
+.year-game .year-option-number { color: #70424d; border-bottom: 1px solid #a77887; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.year-game .year-forecast-tallies { display: grid; gap: .55rem; }
+.year-game .year-tally { padding: .65rem .75rem; border: 1px solid #e7d3ba64; border-radius: .8rem; background: #fff2db14; }
+.year-game .year-tally > p { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.year-game .year-tally strong { color: var(--year-gold); font-variant-numeric: tabular-nums; }
+.year-game .year-tally-track { border-radius: 99rem; margin-block-start: .46rem; background: #0f192880; overflow: hidden; block-size: .28rem; }
+.year-game .year-tally-track > i { display: block; block-size: 100%; background: var(--year-gold); border-radius: 99rem; animation: year-fill .32s ease-out both; transform-origin: left center; }
+.year-game .year-tally[data-option="1"] .year-tally-track > i { background: #e6b5cd; }
+[dir="rtl"] .year-game .year-tally-track > i { transform-origin: right center; }
+@keyframes year-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.year-game .year-forecast-results { list-style: none; margin: 0; padding: 0; display: grid; }
+.year-game .year-forecast-results li {
+  display: grid; grid-template-columns: minmax(0,.72fr) minmax(0,1fr) auto; align-items: baseline; gap: .32rem .65rem;
+  padding-block: .48rem; border-block-end: 1px solid #f4e1c53a;
+}
+.year-game .year-forecast-results li > bdi:first-child { font-weight: 760; }
+.year-game .year-forecast-results li > span { color: var(--year-dark-muted); font-size: .88em; }
+.year-game .year-forecast-results li > bdi:last-child { color: var(--year-gold); font-weight: 790; }
+
+.year-game .year-envelope { background: linear-gradient(160deg, #fcf3e6, #f4e1dc); border-color: #dec2af; }
+.year-game .year-envelope .year-medallion { background: #eed6d2; border-color: #d7a99f; color: #7a3346; }
+.year-game .year-note-entry { grid-template-columns: 1fr; gap: .75rem; }
+.year-game .year-note-entry input { min-block-size: 3rem; border-color: #d7b4a8; font-size: 1rem; }
+.year-game .year-note-entry button { justify-self: start; }
+.year-game .year-note {
+  margin: 0; position: relative; border: 1px solid #d9ad9e; border-block-start: 3px double #b78279;
+  border-radius: .3rem .3rem .8rem .8rem; color: #422930; background: #fff9eb;
+  font-size: clamp(1.12rem, 4vw, 1.45rem); padding: clamp(.9rem, 4vw, 1.4rem); box-shadow: 0 8px 14px -14px #67314699;
+}
+.year-game .year-note > bdi { display: block; white-space: pre-wrap; }
+
+.year-game .year-story { background: #fbf4e4; }
+.year-game .year-story-prompt {
+  border-inline-start: 3px solid #b2854d; padding: .25rem 0 .25rem .8rem; padding-inline: .8rem 0;
+  color: #413123; font-size: clamp(1.3rem, 4.9vw, 1.85rem);
+}
+.year-game .year-story[data-phase="recall"] { background: #f1f4e8; border-color: #cad4ba; }
+.year-game .year-story[data-phase="recall"] .year-story-prompt { border-color: #648d75; color: #244536; }
+
+.year-game .year-melt { background: linear-gradient(165deg, #f2f7f1, #ebf2ee); border-color: #c8d9ce; }
+.year-game .year-melt[data-hot="true"] { border-color: #d4a994; }
+.year-game .year-melt .year-medallion { background: #dfeee3; border-color: #bccfbf; color: #365c50; }
+.year-game .year-melt-stats, .year-game .year-melt-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.year-game .year-melt-stats > p {
+  display: grid; grid-template-columns: auto minmax(0,1fr); gap: .35rem; align-items: center;
+  border: 1px solid #c8d7c8; border-radius: .65rem; padding: .54rem .62rem; background: #fbfcf4; color: #315044;
+}
+.year-game .year-melt-stats > p:first-child { color: #704423; background: #fbf2e4; border-color: #e8cfab; }
+.year-game .year-melt-stats strong { grid-column: 1 / -1; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.year-game .year-melt-actions button { flex-direction: column; justify-content: center; min-block-size: 4.65rem; }
+.year-game .year-heat { position: relative; }
+.year-game .year-heat > progress {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.year-game .year-heat-segments { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .26rem; }
+.year-game .year-heat-segments i { block-size: .68rem; border-radius: .26rem; background: #e4e8dd; border: 1px solid #c7cdc0; }
+.year-game .year-heat-segments i[data-filled="true"] { background: #d59b59; border-color: #a1723e; }
+.year-game .year-heat-segments i[data-filled="true"][data-danger="true"] { background: #b75b55; border-color: #9e4744; }
+
+.year-game .year-drawing { background: #f8f0dc; }
+.year-game .year-drawing-target {
+  background: #fffaf0; border: 1px dashed #c6a36e; color: #3d3428;
+  border-radius: .9rem; padding: clamp(.8rem, 4vw, 1.4rem);
+}
+.year-game .year-board { display: grid; gap: 0; border: 1px solid #cdb487; border-radius: .95rem; overflow: hidden; background: #fff7e4; }
+.year-game .year-board-canvas {
+  touch-action: none; display: block; width: 100%; max-height: min(40dvh, 23rem);
+  aspect-ratio: 360 / 230; user-select: none; cursor: crosshair;
+  background: radial-gradient(#a1885b47 .65px, transparent .8px) 0 0/13px 13px, #fffaf0;
+}
+.year-game .year-board-tools { padding: .24rem .5rem; border-block-start: 1px solid #e1cca8; justify-content: flex-end; }
+.year-game .year-board-tools .season-secondary { background: transparent; border-color: transparent; color: #59402c; padding-block: .35rem; }
+
+.year-game :is(.year-sleigh-buttons,.year-sleigh-strip) [data-command] { --motion-ink: #26363c; --motion-paper: #dceee8; --motion-edge: #b5d4c9; }
+.year-game :is(.year-sleigh-buttons,.year-sleigh-strip) [data-command="1"] { --motion-ink: #613840; --motion-paper: #f3dce1; --motion-edge: #d4a9b2; }
+.year-game :is(.year-sleigh-buttons,.year-sleigh-strip) [data-command="2"] { --motion-ink: #664c28; --motion-paper: #fae8bd; --motion-edge: #e4ca87; }
+.year-game :is(.year-sleigh-buttons,.year-sleigh-strip) [data-command="3"] { --motion-ink: #344864; --motion-paper: #e1e8f1; --motion-edge: #b8c8e0; }
+.year-game .year-sleigh-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(7.25rem,45%),1fr)); gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.year-game .year-sleigh-strip li, .year-game .year-sleigh-buttons button {
+  display: flex; align-items: center; justify-content: flex-start; gap: .45rem;
+  min-inline-size: 0; padding: .54rem .6rem; border: 1px solid var(--motion-edge); border-radius: .72rem; background: var(--motion-paper); color: var(--motion-ink);
+}
+.year-game .year-sleigh-strip li span, .year-game .year-sleigh-buttons button span { min-inline-size: 0; text-align: start; }
+.year-game .year-sleigh-strip .year-glyph { inline-size: 1.12rem; block-size: 1.12rem; }
+.year-game .year-sleigh-buttons button { min-block-size: 3.55rem; }
+.year-game .year-sleigh-buttons button:hover { filter: brightness(1.055); }
+.year-game .year-sleigh-progress { display: flex; gap: .3rem; }
+.year-game .year-sleigh-progress i { flex: 1; block-size: .36rem; border: 1px solid #f2dab45c; border-radius: 99rem; background: #fff1d31b; }
+.year-game .year-sleigh-progress i[data-entered="true"] { background: var(--year-gold); }
+.year-game .year-sleigh[data-phase="result"][data-match="true"] { --year-dark: #254637; --year-darker: #153425; }
+
+@media (max-width: 350px) {
+  .year-game .year-forecast-results li { gap: .28rem .42rem; }
+  .year-game .year-sleigh-buttons .year-glyph { inline-size: 1.12rem; block-size: 1.12rem; }
+}
+@media (prefers-reduced-motion: reduce) { .year-game .year-tally-track > i { animation: none; } }

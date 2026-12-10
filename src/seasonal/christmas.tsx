@@ -1,5 +1,5 @@
 import { seasonText } from './l10n';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { GamePanelProps } from './types';
 
 type Word = readonly [en: string, tr: string];
@@ -140,10 +140,63 @@ const emptyScores = (n: number) => new Array<number>(n).fill(0);
 const addScore = (scores: number[], i: number, by = 1) => scores.map((score, index) => score + (index === i ? by : 0));
 const L = seasonText;
 const read = (lang: string, word: Word) => L(lang, word[0], word[1]);
-function Pass({lang, name, next, vote = false}: {lang:string;name:string;next:()=>void;vote?:boolean}) {
-  return <div className="season-card"><h2>{L(lang,'Pass the phone','Telefonu ver')}</h2>
-    <p><strong>{name}</strong> {vote ? L(lang,'votes in private.','gizlice oy verir.') : L(lang,'looks at the screen next.','şimdi ekrana bakar.')}</p>
-    <button type="button" className="season-primary" onClick={next}>{L(lang,'Ready','Hazırım')}</button></div>;
+
+function SealedEnvelope() {
+  const id = useId();
+  const ref = (key: string) => `url(#${id}-${key})`;
+  return <svg className="xmas-envelope" viewBox="0 0 350 188" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={`${id}-paper`} x1="72" y1="25" x2="255" y2="164" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#a43f48"/><stop offset=".5" stopColor="#671e2c"/><stop offset="1" stopColor="#3e0c17"/>
+      </linearGradient>
+      <linearGradient id={`${id}-flap`} x1="175" y1="32" x2="175" y2="123" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#b95557"/><stop offset="1" stopColor="#691e2f"/>
+      </linearGradient>
+      <radialGradient id={`${id}-seal`} cx=".3" cy=".2" r=".9">
+        <stop stopColor="#ffe3a7"/><stop offset=".5" stopColor="#d9a15d"/><stop offset="1" stopColor="#9d652f"/>
+      </radialGradient>
+      <pattern id={`${id}-grain`} width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0 2h1m2 3h1" stroke="#ffe2ab" opacity=".28" strokeWidth=".7"/>
+        <path d="M4 2h1M2 0h1" stroke="#240810" opacity=".42" strokeWidth=".8"/>
+      </pattern>
+    </defs>
+    <g stroke="#c4995e" strokeLinecap="round" opacity=".68">
+      <path d="M24 154c11-26 29-46 51-58M22 145l-5-9m11 .4-3-16m9 7v-17m8 8 3-20m4 12 7-16m-34 54 20-1m-15-8 24-4m-16-5 25-11m-17 3 22-13m-12 3 15-13"/>
+      <path d="M326 154c-11-26-29-46-51-58m53 49 5-9m-11 .4 3-16m-9 7v-17m-8 8-3-20m-4 12-7-16m34 54-20-1m15-8-24-4m16-5-25-11m17 3-22-13m12 3-15-13"/>
+    </g>
+    <g fill="#efc281">
+      <path d="M28 45l2.3 6.7 6.7 2.3-6.7 2.3L28 63l-2.3-6.7-6.7-2.3 6.7-2.3L28 45ZM320 35l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5ZM310 73l1.4 3.6 3.6 1.4-3.6 1.4L310 83l-1.4-3.6-3.6-1.4 3.6-1.4 1.4-3.6Z"/>
+      <circle cx="47" cy="27" r="1.3"/><circle cx="36" cy="81" r="1.1"/><circle cx="316" cy="105" r="1.5"/><circle cx="306" cy="54" r="1"/>
+    </g>
+    <ellipse cx="175" cy="163" rx="109" ry="12" fill="#1c1012" opacity=".44"/>
+    <g transform="rotate(-5 175 92)">
+      <rect x="65" y="34" width="220" height="124" rx="9" fill={ref('paper')} stroke="#d19465" strokeWidth="1.2"/>
+      <rect x="65.6" y="34.6" width="218.8" height="122.8" rx="8.4" fill={ref('grain')} opacity=".62"/>
+      <path d="m69 151 84-66m128 66-84-66" stroke="#e09270" strokeOpacity=".56" strokeWidth="1.2"/>
+      <path d="M68 43c0-4 3-7 7-7h200c4 0 7 3 7 7l-93 71c-8 6-20 6-28 0L68 43Z" fill={ref('flap')} stroke="#d19465" strokeWidth="1.15"/>
+      <path d="m75 46 90 67c6 4 13 4 19 0l90-67M77 144h30m136 0h29" stroke="#e5a475" opacity=".62" strokeWidth=".8"/>
+      <path d="M83 56h26m-26 4h17m141-4h26m-17 4h17" stroke="#ffd59b" strokeOpacity=".38" strokeWidth=".8"/>
+      <path d="M172 94q7-2 12 3 8 1 11 8 4 6 0 13-2 7-10 10-9 4-16-1-8-3-10-10-4-6 0-13 3-7 13-10Z" fill={ref('seal')} stroke="#f3c988" strokeWidth=".85"/>
+      <circle cx="177.5" cy="111.5" r="13" stroke="#764122" strokeWidth="1"/>
+      <path d="M177.5 101.5v20m-8.7-15 17.4 10m0-10-17.4 10m5.7-12 3 2.5 3-2.5m-6 14 3-2.5 3 2.5m-10-9 3 1.2-1 3m14-4-3 1.2 1 3" stroke="#744021" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round"/>
+    </g>
+  </svg>;
+}
+
+function Pass({lang, name, next, vote = false, envelope = false, progress}: {lang:string;name:string;next:()=>void;vote?:boolean;envelope?:boolean;progress?:readonly [number,number]}) {
+  return <div className={`season-card xmas-pass${envelope?' xmas-pass--envelope':''}`}>
+    <div className="xmas-pass__header">
+      <h2>{L(lang,'Pass the phone','Telefonu ver')}</h2>
+      {progress && <span className="xmas-pass__step" dir="ltr">{progress[0]} <span>/</span> {progress[1]}</span>}
+    </div>
+    {envelope ? <div className="xmas-pass__scene">{vote ? <SealedEnvelope/> :
+      <img className="xmas-pass__hero" src="./assets/christmas-imposter-hero.webp" alt="" width={900} height={600} decoding="async" />
+    }</div> : <div className="xmas-pass__ornament" aria-hidden="true">
+      <svg viewBox="0 0 42 42" fill="none"><path d="M21 8 23.6 18.4 34 21l-10.4 2.6L21 34l-2.6-10.4L8 21l10.4-2.6L21 8Z" stroke="currentColor" strokeWidth="1.25"/><circle cx="21" cy="21" r="17" stroke="currentColor" strokeDasharray="1 4" opacity=".53"/></svg>
+    </div>}
+    <p className="xmas-pass__recipient"><strong><bdi>{name}</bdi></strong> {vote ? L(lang,'votes in private.','gizlice oy verir.') : L(lang,'looks at the screen next.','şimdi ekrana bakar.')}</p>
+    <button type="button" className="season-primary xmas-pass__button" onClick={next}>{L(lang,'Ready','Hazırım')}</button>
+  </div>;
 }
 function ScoreButton({lang,finish}:{lang:string;finish:()=>void}) {
   return <button type="button" className="season-primary" onClick={finish}>{L(lang,'See final scores','Son puanları gör')}</button>;
@@ -185,15 +238,15 @@ function Imposter({players,lang,seed,onFinish}: GamePanelProps) {
       setPhase(imposterTally(nv, players.length) === spy ? 'guesspass' : 'result');
     } else {setTurn(turn+1); setPhase('votepass');}
   };
-  return <div className="season-panel">
-    {phase==='pass' && <Pass lang={lang} name={players[turn]} next={()=>setPhase('role')}/>}
-    {phase==='role' && <div className="season-card">
+  return <div className="season-panel xmas-game xmas-game--imposter" data-phase={phase}>
+    {phase==='pass' && <Pass lang={lang} name={players[turn]} envelope progress={[turn+1,players.length]} next={()=>setPhase('role')}/>}
+    {phase==='role' && <div className="season-card xmas-role">
       <h2>{turn === spy ? L(lang,'You are the imposter','Sahte Noel Baba sensin') : read(lang,words[0])}</h2>
       <p>{turn===spy ? L(lang,'You don’t know the secret word. Blend in with a winter-themed clue.','Gizli kelimeyi bilmiyorsun. Kış temalı bir ipucuyla araya kaynaş.') : L(lang,'Remember the secret word. Don’t say it out loud.','Gizli kelimeyi aklında tut. Yüksek sesle söyleme.')}</p>
       <button type="button" className="season-primary" onClick={()=>{if(turn+1===players.length){setTurn(0);setPhase('clues');}else{setTurn(turn+1);setPhase('pass');}}}>{L(lang,'Hide and pass','Gizle ve telefonu ver')}</button>
     </div>}
     {phase==='clues' && <div className="season-card"><h2>{L(lang,'Clue circle','İpucu çemberi')}</h2><p>{L(lang,'Go in order. Say one clue each; never say the secret word. Then discuss who seemed to be guessing.','Sırayla birer ipucu söyleyin; gizli kelimeyi söylemeyin. Ardından kimin tahmin yürüttüğünü konuşun.')}</p><p>{players.join(' → ')}</p><button type="button" className="season-primary" onClick={()=>setPhase('votepass')}>{L(lang,'Start secret vote','Gizli oylamayı başlat')}</button></div>}
-    {phase==='votepass' && <Pass lang={lang} name={players[turn]} vote next={()=>setPhase('vote')}/>}
+    {phase==='votepass' && <Pass lang={lang} name={players[turn]} vote envelope progress={[turn+1,players.length]} next={()=>setPhase('vote')}/>}
     {phase==='vote' && <><h2>{L(lang,'Who is the imposter?','Sahte Noel Baba kim?')}</h2><div className="season-actions">{players.map((name,i)=>i===turn ? null : <button key={i} type="button" className="season-choice" onClick={()=>move(i)}>{name}</button>)}</div></>}
     {phase==='guesspass' && <div className="season-card"><h2>{L(lang,'The group caught the imposter!','Grup sahte Noel Baba’yı yakaladı!')}</h2><p>{players[spy]} {L(lang,'gets one last guess at the word.','kelimeyi son bir kez tahmin edebilir.')}</p><button type="button" className="season-primary" onClick={()=>setPhase('guess')}>{L(lang,'Show possible words','Seçenekleri aç')}</button></div>}
     {phase==='guess' && <><h2>{L(lang,'Choose the secret word','Gizli kelimeyi seç')}</h2><div className="season-actions">{options.map(i=><button type="button" key={i} className="season-choice" onClick={()=>{setGuess(i);setPhase('result');}}>{read(lang,words[i])}</button>)}</div></>}
@@ -217,11 +270,11 @@ function Charades({players,lang,seed,onFinish,teamMode}:GamePanelProps) {
     if(round+1===rounds) setStage('end');
     else {setRound(round+1); setStage('pass');}
   };
-  return <div className="season-panel">
-    <p className="season-muted">{Math.min(round+1,rounds)} / {rounds}</p>
+  return <div className="season-panel xmas-game xmas-game--charades" data-phase={stage}>
+    <p className="season-muted xmas-round" dir="ltr">{Math.min(round+1,rounds)} / {rounds}</p>
     {stage==='pass' && <Pass lang={lang} name={players[actor]} next={()=>setStage('preview')}/>}
     {stage==='preview' && <div className="season-card"><h2>{read(lang,prompt)}</h2><p>{L(lang,'Act it out without talking, mouthing, or making sound effects. After starting, hand the now-hidden clue screen to a designated timekeeper.','Konuşmadan, dudak oynatmadan ve ses çıkarmadan canlandır. Başlattıktan sonra telefonun ipucu artık görünmeyen ekranını süreyi tutacak kişiye ver.')}</p><button type="button" className="season-primary" onClick={()=>{setExpires(Date.now()+35000);setStage('play');}}>{L(lang,'Hide clue and start · 35s','İpucunu gizle ve başlat · 35 sn')}</button></div>}
-    {stage==='play' && <div className="season-card"><h2>{timeOut ? L(lang,'Time is up','Süre doldu') : String(remaining)}</h2><p>{timeOut ? L(lang,'No point after time runs out.','Süre dolunca puan verilmez.'):teamMode ? L(lang,'Only the acting team guesses; the other team judges.','Yalnızca canlandıran takım tahmin eder; diğer takım süreyi ve cevabı değerlendirir.') : L(lang,'Everyone except the actor may guess.','Canlandıran dışında herkes tahmin edebilir.')}</p><button type="button" className="season-primary" onClick={()=>{if(timeOut || (expires!==null&&Date.now()>=expires))next(false);else{setExpires(null);setStage('decision');}}}>{timeOut ? L(lang,'Next turn','Sonraki sıra') : L(lang,'Stop and judge','Durdur ve değerlendir')}</button></div>}
+    {stage==='play' && <div className="season-card xmas-charades-clock"><h2 className={timeOut?'xmas-clock-ended':'xmas-clock-digits'}>{timeOut ? L(lang,'Time is up','Süre doldu') : String(remaining)}</h2><p>{timeOut ? L(lang,'No point after time runs out.','Süre dolunca puan verilmez.'):teamMode ? L(lang,'Only the acting team guesses; the other team judges.','Yalnızca canlandıran takım tahmin eder; diğer takım süreyi ve cevabı değerlendirir.') : L(lang,'Everyone except the actor may guess.','Canlandıran dışında herkes tahmin edebilir.')}</p><button type="button" className="season-primary" onClick={()=>{if(timeOut || (expires!==null&&Date.now()>=expires))next(false);else{setExpires(null);setStage('decision');}}}>{timeOut ? L(lang,'Next turn','Sonraki sıra') : L(lang,'Stop and judge','Durdur ve değerlendir')}</button></div>}
     {stage==='decision' && <div className="season-card"><h2>{read(lang,prompt)}</h2><div className="season-actions"><button type="button" className="season-primary" onClick={()=>next(true)}>{L(lang,'Guessed in time +1','Süresinde bilindi +1')}</button><button type="button" className="season-secondary" onClick={()=>next(false)}>{L(lang,'Not guessed','Bilinmedi')}</button></div></div>}
     {stage==='end' && <ScoreButton lang={lang} finish={()=>onFinish(score)}/>}
   </div>;
@@ -236,12 +289,12 @@ function Trivia({players,lang,seed,onFinish}:GamePanelProps) {
   const question=questions[round%questions.length];
   const player=round%players.length;
   const order=seasonalShuffle([1,2,3,4],seed ^ ((round+1)*41051));
-  return <div className="season-panel">
-    <p className="season-muted">{Math.min(round+1,total)} / {total}</p>
+  return <div className="season-panel xmas-game xmas-game--trivia" data-phase={phase}>
+    <p className="season-muted xmas-round" dir="ltr">{Math.min(round+1,total)} / {total}</p>
     {phase==='pass' && <Pass lang={lang} name={players[player]} next={()=>setPhase('question')}/>}
     {phase==='question' && <div className="season-card">
       <p className="season-muted">{players[player]}</p><h2>{read(lang,question[0])}</h2><div className="season-actions">
-        {order.map(i=><button type="button" key={i} disabled={pick!==null} className="season-choice" aria-pressed={pick===i} onClick={()=>{setPick(i);if(i===1)setScores(addScore(scores,player));}}>{read(lang,question[i])}{pick!==null&&(i===1?' ✓':pick===i?' ×':'')}</button>)}
+        {order.map(i=><button type="button" key={i} disabled={pick!==null} className="season-choice" data-result={pick===null?undefined:i===1?'correct':pick===i?'wrong':undefined} aria-pressed={pick===i} onClick={()=>{setPick(i);if(i===1)setScores(addScore(scores,player));}}>{read(lang,question[i])}{pick!==null&&(i===1?' ✓':pick===i?' ×':'')}</button>)}
       </div>{pick!==null && <><p aria-live="polite">{pick===1 ? L(lang,'Correct! +1','Doğru! +1') : L(lang,'Correct answer: ','Doğru cevap: ')+read(lang,question[1])}</p>
         <button type="button" className="season-primary" onClick={()=>{if(round+1===total)setPhase('end');else{setRound(round+1);setPick(null);setPhase('pass');}}}>{L(lang,'Continue','Devam et')}</button></>}
     </div>}
@@ -277,15 +330,15 @@ function Bingo({players,lang,seed,onFinish}: GamePanelProps) {
     if(winners.length || index===order.length-1) { setLeaders(winners);setStage('end'); }
     else setStage('check');
   };
-  return <div className="season-panel">
-      <p className="season-muted">{L(lang,'Draw','Çekiliş')} {index+1} / {order.length}</p>
+  return <div className="season-panel xmas-game xmas-game--bingo" data-phase={stage}>
+      <p className="season-muted xmas-round">{L(lang,'Draw','Çekiliş')} <bdi dir="ltr">{index+1} / {order.length}</bdi></p>
       {stage==='draw' && <div className="season-card"><h2>{read(lang,WORDS[item])}</h2><p>{L(lang,'Read the call aloud, then pass the phone around so everyone can mark their board.','Çekilen kelimeyi sesli söyle. Herkes kartını işaretlesin diye telefonu sırayla ver.')}</p><button type="button" className="season-primary" onClick={()=>{setPlayer(0);setStage('pass');}}>{L(lang,'Start marking','İşaretlemeye başla')}</button></div>}
       {stage==='pass' && <Pass lang={lang} name={players[player]} next={()=>setStage('board')}/>}
       {stage==='board' && <div className="season-card"><p className="season-muted">{players[player]}</p><h2>{read(lang,WORDS[item])}</h2>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:5}}>
+        <div className="xmas-bingo-grid">
           {board.map((i,cell)=>{
             const marked=marks[player].includes(cell);
-            return <button type="button" key={cell} className="season-choice" style={{padding:'8px 3px',minHeight:56,overflowWrap:'anywhere',fontSize:'.83rem',borderColor:marked?'#b99246':undefined}} aria-pressed={marked} disabled={!called.has(i)||marked} onClick={()=>setMarks(m=>m.map((list,j)=>j===player?[...list,cell]:list))}>{marked?'✓ ':''}{read(lang,WORDS[i])}</button>;
+            return <button type="button" key={cell} className="season-choice" aria-pressed={marked} disabled={!called.has(i)||marked} onClick={()=>setMarks(m=>m.map((list,j)=>j===player?[...list,cell]:list))}>{marked?'✓ ':''}{read(lang,WORDS[i])}</button>;
           })}
         </div>
         <p>{available ? L(lang,'Tap any matching called squares still unmarked.','Eşleşen, henüz işaretlenmemiş karelere dokun.') : L(lang,'You’re all caught up.','Tüm eşleşmeler işaretli.')}</p>
@@ -323,7 +376,7 @@ function GiftThief({players,lang,seed,onFinish}:GamePanelProps) {
     setPhase('news');
   };
   const points=(item:HeldGift|null)=>item===null?0:GIFTS[item.gift][1];
-  return <div className="season-panel"><p className="season-muted">{turn+1} / {players.length}</p>
+  return <div className="season-panel xmas-game xmas-game--gift" data-phase={phase}><p className="season-muted xmas-round" dir="ltr">{turn+1} / {players.length}</p>
     {phase==='pass' && <Pass lang={lang} name={players[turn]} next={()=>setPhase('choose')}/>}
     {phase==='choose' && <div className="season-card"><h2>{L(lang,'Open or steal?','Aç mı, çal mı?')}</h2><p>{L(lang,'Open a mystery box or steal an opened gift. The person you steal from automatically opens the next box. Two steals locks a gift.','Gizemli kutuyu aç veya açılmış bir hediyeyi çal. Hediyesini aldığın kişi sıradaki kutuyu otomatik açar. İki kez çalınan hediye kilitlenir.')}</p>
       <div className="season-actions"><button type="button" className="season-primary" onClick={()=>go(null)}>{L(lang,'Open the next box','Sıradaki kutuyu aç')}</button>
@@ -365,7 +418,7 @@ function NaughtyNice({players,lang,seed,onFinish}:GamePanelProps) {
     } else {setVoter(voter+1);setPhase('votePass');}
   };
   const majority=niceMajority(votes);
-  return <div className="season-panel"><p className="season-muted">{Math.min(round+1,total)} / {total}</p>
+  return <div className="season-panel xmas-game xmas-game--verdict" data-phase={phase}><p className="season-muted xmas-round" dir="ltr">{Math.min(round+1,total)} / {total}</p>
     {phase==='predictPass' && <Pass lang={lang} name={players[predictor]} next={()=>setPhase('predict')}/>}
     {(phase==='predict'||phase==='vote') && <div className="season-card"><p className="season-muted">{phase==='predict'?L(lang,'Privately predict the group’s verdict.','Grubun kararını gizlice tahmin et.'):L(lang,'Give your verdict in private.','Kararını gizlice ver.')}</p><h2>{read(lang,scenario)}</h2>
       <div className="season-actions">{choices.map(c=><button type="button" key={c.text} className="season-choice" onClick={()=>phase==='predict'?predict(c.value):vote(c.value)}>{c.text}</button>)}</div></div>}
